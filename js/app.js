@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 // Para liberar um módulo: crie js/moduloN.js, chame PT.modulo({ n: N, ... }) e inclua o script no index.html.
 const TRILHA = [
   ['Os sons e a escrita', [
-    [1, 'Fonologia', 'Letras e sons, sílabas, sílaba forte, ortografia, porquês e acentuação.']]],
+    [1, 'Fonologia', 'Letras e sons, sílabas, sílaba forte, ortografia, porquês, acentuação e hífen.']]],
   ['As palavras e a frase', [
     [2, 'Morfologia', 'Como as palavras se formam e as classes: substantivo, adjetivo, pronome, verbo e as outras.'],
     [3, 'Sintaxe', 'Sujeito, predicado, crase, concordância, regência, colocação dos pronomes e pontuação.']]],

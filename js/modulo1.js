@@ -539,6 +539,7 @@ const notacoes = {
     <p>A crase tem muitos detalhes e será estudada no módulo de Sintaxe.</p>
     <h3>Os outros sinais</h3>
     ${tab(['Sinal', 'Para que serve', 'Exemplo'], [['~ <b>til</b>', 'mostra som pelo nariz, em a e o', 'irmã, põe'], ['ç <b>cedilha</b>', 'dá ao c som de s antes de a, o, u', 'poço'], ["' <b>apóstrofo</b>", 'mostra que caiu um som', "caixa-d'água"], ['- <b>hífen</b>', 'liga palavras, liga pronome ao verbo, divide sílabas', 'guarda-chuva, diga-me, ca-sa']])}
+    <p>O hífen tem regras próprias e ganhou um assunto só dele, no fim deste módulo.</p>
     <h3>O til não é acento</h3>
     <p>Muitas vezes a sílaba com til é a forte: ir-<b>mã</b>. Mas nem sempre. Em <b>ór</b>-fã, a forte é ór, e o til só avisa o som pelo nariz. Por isso, a palavra tem acento e til.</p>
     <h3>E o trema?</h3>
@@ -661,7 +662,59 @@ const acento3 = {
   extra(el) { PT.acento(el, 'Leva acento?', [['ba-u', 1, 'baú', 'O u é forte, está sozinho e vem depois de vogal.', 'a caixa grande'], ['ra-iz', 1, 'raiz', 'O i divide a sílaba com o z: sem acento.', 'da planta'], ['ra-i-zes', 1, 'raízes', 'O i ficou sozinho na sílaba: com acento.', 'da planta'], ['mo-i-nho', 1, 'moinho', 'Logo depois vem nh: sem acento.'], ['e-go-is-ta', 2, 'egoísta', 'O i é forte e está só com o s.'], ['vi-u-va', 1, 'viúva', 'O u é forte, está sozinho e vem depois de vogal.'], ['ca-ir', 1, 'cair', 'O i divide a sílaba com o r: sem acento.'], ['en-jo-o', 1, 'enjoo', 'O Acordo tirou o acento de oo.', 'mal-estar'], ['a-ça-i', 2, 'açaí', 'O i é forte, está sozinho e vem depois de vogal.'], ['a-in-da', 1, 'ainda', 'O i divide a sílaba com o n: sem acento.']]); }
 };
 
-const TODOS = [fonema, vogais, encvoc, digrafos, silabas, tonica, orto, sz, gjx, hsao, eiou, homonimos, porques, prosodia, notacoes, acento1, acento2, acento3];
+// ================= 19. HÍFEN =================
+// [começo + palavra, forma certa, [formas erradas], por quê, grupo (0 com hífen, 1 junto, 2 junto dobrando), nível]
+const HIF = [
+  ['micro + ondas', 'micro-ondas', ['microondas', 'micro ondas'], 'Encontram-se dois "o" iguais: hífen.', 0, 1], ['auto + escola', 'autoescola', ['auto-escola', 'auto escola'], 'Encontram-se "o" e "e", letras diferentes: tudo junto.', 1, 1], ['mini + saia', 'minissaia', ['mini-saia', 'minisaia'], 'Vogal + s: junta e dobra o s.', 2, 1], ['super + mercado', 'supermercado', ['super-mercado', 'super mercado'], 'Encontram-se "r" e "m", letras diferentes: tudo junto.', 1, 1],
+  ['anti + inflamatório', 'anti-inflamatório', ['antiinflamatório', 'anti inflamatório'], 'Encontram-se dois "i" iguais: hífen.', 0, 2], ['anti + rugas', 'antirrugas', ['anti-rugas', 'antirugas'], 'Vogal + r: junta e dobra o r.', 2, 2], ['infra + estrutura', 'infraestrutura', ['infra-estrutura', 'infra estrutura'], 'Encontram-se "a" e "e", letras diferentes: tudo junto.', 1, 2], ['anti + higiênico', 'anti-higiênico', ['antihigiênico', 'antiigiênico'], 'A palavra começa com h: hífen.', 0, 2], ['ultra + som', 'ultrassom', ['ultra-som', 'ultrasom'], 'Vogal + s: junta e dobra o s.', 2, 2], ['contra + ataque', 'contra-ataque', ['contraataque', 'contra ataque'], 'Encontram-se dois "a" iguais: hífen.', 0, 2],
+  ['inter + racial', 'inter-racial', ['interracial', 'inter racial'], 'Encontram-se dois "r" iguais: hífen.', 0, 3], ['sub + região', 'sub-região', ['subregião', 'subrregião'], 'Sub antes de r pede hífen.', 0, 3], ['co + autor', 'coautor', ['co-autor', 'co autor'], 'Co- sempre se junta.', 1, 3], ['re + eleição', 'reeleição', ['re-eleição', 'releição'], 'Re- se junta, mesmo com dois "e".', 1, 3], ['auto + retrato', 'autorretrato', ['auto-retrato', 'autoretrato'], 'Vogal + r: junta e dobra o r.', 2, 3]
+];
+const juntaHifen = nv => {
+  const [f, certa, er, por] = pick(HIF.filter(x => x[5] === nv));
+  return { nv, q: `Como se escreve ${b(f)}?`, certa, erradas: er.map(e => [e, por]), passos: [`Olhe as letras que se encontram em ${f}.`, por, `Escreve-se <mark>${certa}</mark>.`] };
+};
+const hifen = {
+  id: 'hifen', nome: 'Uso do hífen',
+  texto: `<h3>Comece aqui: a lista de compras</h3>
+    <p>Na lista estão <b>micro-ondas</b>, <b>antirrugas</b> e <b>pé de moleque</b>. Uma tem hífen, outra é toda junta e a terceira é separada. Parece sorteio, mas há uma ordem. Vamos por partes.</p>
+    <h3>O que é prefixo</h3>
+    <p><b>Prefixo</b> é um pedacinho que se põe no começo de uma palavra para mudar o sentido: <b>anti</b> (contra), <b>auto</b> (a si mesmo), <b>mini</b> (pequeno), <b>super</b> (acima, muito).</p>
+    <p>Para saber se há hífen, olhe só <b>as duas letras que se encontram</b>: a última do prefixo e a primeira da palavra.</p>
+    <h3>1. Letras iguais: hífen</h3>
+    ${linhas([['micr<b>o-o</b>ndas', 'o encontra o'], ['contr<b>a-a</b>taque', 'a encontra a'], ['inte<b>r-r</b>acial', 'r encontra r']])}
+    <h3>2. Letras diferentes: tudo junto</h3>
+    ${linhas([['aut<b>oe</b>scola', 'o encontra e'], ['infr<b>ae</b>strutura', 'a encontra e'], ['supe<b>rm</b>ercado', 'r encontra m']])}
+    <h3>3. Vogal com r ou s: junta e dobra</h3>
+    <p>Por que dobrar? Lembre que um <b>s</b> sozinho entre vogais soa como z. "Minisaia" seria lido "minizaia". Com <b>ss</b>, o som se mantém. Com o <b>r</b> é parecido: o <b>rr</b> guarda o som forte.</p>
+    ${linhas([['mini + saia = mini<b>ss</b>aia', 'dobrou o s'], ['anti + rugas = anti<b>rr</b>ugas', 'dobrou o r']])}
+    <h3>4. Palavra com h: hífen</h3>
+    <p>Anti-<b>h</b>igiênico, super-<b>h</b>omem. Mas, quando o h já caiu, a palavra fica junta: desumano.</p>
+    <h3>Prefixos com regra própria</h3>
+    ${tab(['Prefixo', 'O que fazer', 'Exemplo'], [['<b>co, re</b>', 'junta sempre', 'cooperar, reeleição'], ['<b>ex, vice, recém</b>', 'hífen sempre', 'ex-presidente, vice-prefeito, recém-nascido'], ['<b>pré, pró, pós</b>, com acento', 'hífen', 'pré-escolar, pós-graduação'], ['<b>pre, pro, pos</b>, sem acento', 'junta', 'preencher, promover'], ['<b>sub</b>', 'hífen antes de b, h e r', 'sub-região, mas subsolo'], ['<b>mal</b>', 'hífen antes de vogal e h', 'mal-educado, mas malfeito'], ['<b>bem</b>', 'hífen, quase sempre', 'bem-vindo, bem-estar; mas benfeitor']])}
+    <p><b>Ex</b>, aqui, quer dizer "que já foi": ex-presidente.</p>
+    <h3>Duas palavras que viram uma</h3>
+    <p>Às vezes não há prefixo: duas palavras se unem para dar nome a outra coisa. <b>Guarda-chuva</b> não é um guarda nem é a chuva. Essas <b>palavras compostas</b> costumam ter hífen.</p>
+    <p>Algumas são tão antigas no uso que se colaram: <b>girassol</b>, <b>paraquedas</b>.</p>
+    <h3>Com uma palavrinha no meio, sem hífen</h3>
+    <p>Se houver <b>de, a, com</b> ou parecida ligando as partes, em geral escreve-se separado: <b>pé de moleque</b>, <b>dia a dia</b>, <b>cão de guarda</b>.</p>
+    <p>Há dois desvios:</p>
+    <ul><li><b>nomes de plantas e bichos</b> têm hífen: bem-te-vi, couve-flor, pimenta-do-reino;</li><li>algumas exceções firmadas pelo uso: <b>cor-de-rosa</b>, <b>pé-de-meia</b> (dinheiro guardado).</li></ul>
+    ${resumo('letras iguais, hífen; diferentes, junto; vogal com r ou s, junta e dobra; h, hífen. Com "de" no meio, em geral separado. Na dúvida, consulte o VOLP.')}`,
+  banco: [
+    [1, 'Qual é a escrita correta?', 'micro-ondas', [['microondas', 'Dois "o" se encontram: letras iguais pedem hífen.'], ['micro ondas', 'O prefixo não fica solto.'], ['micrôndas', 'Nenhuma letra é eliminada nem recebe acento.']], ['Micro termina em o; ondas começa com o.', 'Letras iguais: hífen.']],
+    [1, 'Para decidir se há hífen depois de um prefixo, o que se olha primeiro?', 'As duas letras que se encontram', [['O número de sílabas da palavra', 'O tamanho não interfere.'], ['Se a palavra tem acento', 'O acento não decide o hífen.'], ['Se a palavra é longa', 'Infraestrutura é longa e não tem hífen.']], ['A última letra do prefixo encontra a primeira da palavra.', 'Iguais: hífen. Diferentes: junto.']],
+    ce(1, 'Escreve-se <b>autoescola</b>, tudo junto.', true, ['Auto termina em o; escola começa com e.', 'Letras diferentes: tudo junto.']),
+    [2, 'Qual é a escrita correta?', 'antissocial', [['anti-social', 'Vogal com s: junta e dobra, sem hífen.'], ['antisocial', 'Com um s só entre vogais, o som seria de z.'], ['anti social', 'O prefixo não fica solto.']], ['Anti termina em vogal; social começa com s.', 'Junta e dobra: antissocial.'], 'vogal com r ou s: junta e dobra.'],
+    [2, 'Qual opção está correta?', 'Comprei pé de moleque para os pais do recém-nascido.', [['Comprei pé-de-moleque para os pais do recém-nascido.', 'Com "de" no meio, o doce se escreve sem hífen.'], ['Comprei pé de moleque para os pais do recém nascido.', 'Recém sempre pede hífen.'], ['Comprei pé-de-moleque para os pais do recém nascido.', 'As duas formas estão trocadas.']], ['Pé de moleque: há "de" no meio, sem hífen.', 'Recém-nascido: recém pede hífen sempre.']],
+    ce(2, 'Em <b>reeleição</b>, faltou o hífen, porque há dois "e" juntos.', false, ['O prefixo re- não segue a regra das letras iguais.', 'Ele se junta sempre: reeleição, reescrever.', 'O mesmo vale para co-: cooperar.']),
+    [3, 'Em qual opção todas estão corretas?', 'mal-educado, malfeito, bem-vindo', [['maleducado, malfeito, bem-vindo', 'Mal antes de vogal pede hífen: mal-educado.'], ['mal-educado, mal-feito, bem-vindo', 'Mal antes de consoante se junta: malfeito.'], ['mal-educado, malfeito, benvindo', 'A saudação é bem-vindo, com hífen.']], ['Mal + e, vogal: hífen.', 'Mal + f, consoante: junto.', 'Bem + vindo: hífen.']],
+    [3, 'Por que <b>bem-te-vi</b> tem hífen e <b>cão de guarda</b> não tem?', 'Porque bem-te-vi é o nome de uma espécie de animal', [['Porque bem-te-vi tem três palavras', 'Cão de guarda também tem três.'], ['Porque cão de guarda começa com consoante', 'As duas começam com consoante.'], ['Porque bem-te-vi é mais curto', 'O tamanho não interfere.']], ['Expressões com "de" no meio, em geral, não têm hífen: cão de guarda.', 'Nomes de espécies de plantas e bichos têm: bem-te-vi, couve-flor.', 'Cão de guarda é uma função do cão, e não uma espécie.']]
+  ],
+  geradores: [juntaHifen],
+  extra(el) { PT.classificar(el, 'Como se junta?', ['Com hífen', 'Tudo junto', 'Junto, dobrando r ou s'], HIF.map(([f, c, , por, g]) => [f, g, `${por} Fica <b>${c}</b>.`])); }
+};
+
+const TODOS = [fonema, vogais, encvoc, digrafos, silabas, tonica, orto, sz, gjx, hsao, eiou, homonimos, porques, prosodia, notacoes, acento1, acento2, acento3, hifen];
 // finais como -são não podem quebrar no hífen no fim da linha
 TODOS.forEach(t => { t.texto = t.texto.replace(/(^|[\s>(])(-[a-zçãêéíó]+)/g, '$1<span class="nb">$2</span>'); });
 PT.modulo({ n: 1, nome: 'Fonologia', topicos: TODOS });

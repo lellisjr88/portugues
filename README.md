@@ -16,7 +16,7 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 ## Módulos
 | Módulo | Situação |
 |---|---|
-| 1. Fonologia (18 assuntos: letra e som, vogais, encontros, sílabas, ortografia, homônimos, porquês e acentuação) | ✅ |
+| 1. Fonologia (19 assuntos: letra e som, vogais, encontros, sílabas, ortografia, homônimos, porquês, acentuação e hífen) | ✅ |
 | 2. Morfologia | em breve |
 | 3. Sintaxe | em breve |
 | 4. Semântica | em breve |
@@ -39,16 +39,16 @@ Exercícios novos entram sempre no fim do `banco`: a posição é o código que 
 Explicações, exemplos e exercícios foram escritos para este app. Os materiais de estudo serviram para levantar os assuntos e conferir o conteúdo; nenhum trecho deles foi copiado.
 
 ### Módulo 1: Fonologia
-**Ordem dos assuntos:** a do curso de gramática da professora Pamba.
+**Ordem dos assuntos:** a do curso de gramática da professora Pamba. O assunto "Uso do hífen" foi acrescentado no fim.
 
 **Materiais de estudo consultados**
 - Professora Pamba: apostilas de Fonema e letra, Divisão silábica, Sílaba tônica, Ortografia, Uso dos porquês, Notações léxicas e Acentuação gráfica
 - Professor Noslen: Fonética e Fonologia; Acentuação
 - Resumos de Ortografia e de Acentuação gráfica e hífen
-- Português: Esquemas e Resumos (parte de fonologia)
+- Português: Esquemas e Resumos (fonologia e hífen)
 
 **Fontes públicas de conferência** (consultadas em 25/12/2026)
-- Acordo Ortográfico da Língua Portuguesa, Decreto 6.583/2008 (letras, acentuação, trema, apóstrofo e divisão silábica): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm
+- Acordo Ortográfico da Língua Portuguesa, Decreto 6.583/2008 (letras, acentuação, trema, hífen, apóstrofo e divisão silábica): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm
 - VOLP, Academia Brasileira de Letras (grafia de palavras que geram dúvida): https://www.academia.org.br/nossa-lingua/busca-no-vocabulario
 - Manual de Comunicação do Senado Federal (porquês): https://www12.senado.leg.br/manualdecomunicacao/estilos/por-que-por-que-porque-porque
 - Manual de Redação da Presidência da República, 2ª edição (homônimos e parônimos): https://portaldalegislacao.presidencia.gov.br/ccivil_03/manual/2a_edi%C3%A7%C3%A3o_2002/manual2.htm
