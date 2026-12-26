@@ -1,0 +1,65 @@
+/* Recursos interativos do ELNY Português (somam-se ao objeto PT do motor).
+   PT.sons: contar letras e sons · PT.corta: separar sílabas · PT.toque: achar a sílaba forte · PT.acento: decidir o acento */
+'use strict';
+{
+const botao = (t, c = '') => `<button type="button" class="${c}">${t}</button>`;
+// percorre uma lista embaralhada; cada recurso só desenha o item atual
+function roda(el, titulo, dica, itens, desenha) {
+  let fila = PT.embaralhar(itens), i = 0;
+  const vai = () => {
+    el.innerHTML = `<h2>${titulo}</h2><p class="dica">${dica}</p><div class="palco"></div><div class="msg3" role="status" hidden></div><div class="acts"><button type="button" class="outro">Outra palavra</button></div>`;
+    const m = el.querySelector('.msg3'), msg = (cls, t) => { m.hidden = false; m.className = 'msg3 ' + cls; m.innerHTML = t; };
+    el.querySelector('.outro').onclick = () => { if (++i === fila.length) { i = 0; fila = PT.embaralhar(itens); } vai(); el.querySelector('.outro').focus({ preventScroll: true }); };
+    desenha(el.querySelector('.palco'), fila[i], msg);
+  };
+  vai();
+}
+
+// ---------- sons de uma palavra ----------
+// "ch=x u v a": cada pedaço é um grupo de letras; depois do = vem o som. "x=k+s" são dois sons; "h=" é letra sem som.
+PT.lerSons = s => s.split(' ').map(p => { const [l, r] = p.split('='); return { l, sons: r === undefined ? [l] : r === '' ? [] : r.split('+') }; });
+PT.contaSons = s => PT.lerSons(s).reduce((a, g) => a + g.sons.length, 0);
+PT.palavraSons = s => PT.lerSons(s).map(g => g.l).join('');
+PT.fichasSons = s => `<div class="fichas">${PT.lerSons(s).map(g => `<span class="${!g.sons.length ? 'mudo' : g.l.length > 1 || g.sons.length > 1 ? 'junto' : ''}">${g.l}<small>${g.sons.length === 0 ? 'sem som' : g.sons.length === 2 ? '2 sons' : '1 som'}</small></span>`).join('')}</div>`;
+PT.sons = (el, itens) => roda(el, 'Quantos sons você ouve?', 'Fale a palavra em voz alta, bem devagar, e conte os sons.', itens, (p, s, msg) => {
+  const w = PT.palavraSons(s), n = PT.contaSons(s);
+  p.innerHTML = `<div class="fichas" aria-label="${w}">${[...w].map(c => `<span>${c}</span>`).join('')}</div><p><b>${w.length} letras.</b> E sons?</p><div class="chips">${Array.from({ length: 7 }, (_, k) => botao(k + 2)).join('')}</div>`;
+  p.querySelector('.chips').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const ok = +b.textContent === n;
+    p.innerHTML = PT.fichasSons(s);
+    msg(ok ? 'bom' : 'mau', `${ok ? 'Isso!' : 'Ainda não.'} <b>${w}</b> tem ${w.length} letras e ${n} sons. ${n < w.length ? 'As fichas mostram onde duas letras fazem um som só, ou onde a letra não tem som.' : n > w.length ? 'Aqui o x vale por dois sons: k e s.' : 'Cada letra faz um som.'}`);
+  };
+});
+
+// ---------- separar em sílabas ----------
+PT.corta = (el, itens) => roda(el, 'Separe as sílabas', 'Toque na letra que começa uma sílaba nova. Toque de novo para desfazer.', itens, (p, [sil, por], msg) => {
+  const certas = sil.split('-'), w = certas.join(''), alvo = new Set(), corte = new Set(); let k = 0;
+  certas.slice(0, -1).forEach(s => alvo.add(k += s.length));
+  p.innerHTML = `<div class="fichas corte">${[...w].map((c, i) => i ? `<button type="button" data-i="${i}" aria-pressed="false" aria-label="Cortar antes da letra ${c}">${c}</button>` : `<span>${c}</span>`).join('')}</div><button type="button" class="btn go">Conferir</button>`;
+  p.querySelector('.corte').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, on = !corte.has(i); on ? corte.add(i) : corte.delete(i); b.classList.toggle('novo', on); b.setAttribute('aria-pressed', on); };
+  p.querySelector('.go').onclick = () => {
+    const meu = [...w].map((c, i) => (corte.has(i) ? '-' : '') + c).join('');
+    if (meu === sil) { p.querySelectorAll('button').forEach(b => { b.disabled = true; }); return msg('bom', `Certo: <b>${sil}</b>. ${por}`); }
+    const sem = meu.split('-').find(s => !/[aeiouáéíóúâêôãõà]/.test(s));
+    msg('mau', sem ? `Você fez <b>${meu}</b>. O pedaço "${sem}" ficou sem vogal, e toda sílaba precisa de uma.` : corte.size < alvo.size ? `Você fez <b>${meu}</b>. Falta cortar: fale devagar e veja onde a voz para.` : corte.size > alvo.size ? `Você fez <b>${meu}</b>. Há corte demais: algum pedaço sai junto na fala.` : `Você fez <b>${meu}</b>. O número de sílabas está certo, mas um corte está no lugar errado.`);
+  };
+});
+
+// ---------- sílaba forte ----------
+// [sílabas, índice da forte, comentário, dica de sentido]
+PT.toque = (el, titulo, itens) => roda(el, titulo, 'Fale a palavra em voz alta e toque na sílaba mais forte.', itens, (p, [sil, forte, por, sentido], msg) => {
+  p.innerHTML = `${sentido ? `<p>${sentido}</p>` : ''}<div class="fichas">${sil.split('-').map(s => botao(s)).join('')}</div>`;
+  const bs = [...p.querySelectorAll('button')];
+  bs.forEach((b, i) => { b.onclick = () => { bs.forEach(x => x.classList.remove('errada')); if (i === forte) { b.classList.add('certa'); bs.forEach(x => { x.disabled = true; }); msg('bom', por); } else { b.classList.add('errada'); msg('mau', 'Ainda não. Exagere uma sílaba de cada vez: só a certa soa natural.'); } }; });
+});
+
+// ---------- leva acento? ----------
+// [sílabas sem acento, índice da forte, palavra certa, por quê, dica de sentido]
+PT.acento = (el, titulo, itens) => roda(el, titulo, 'A palavra aparece sem acento de propósito. Primeiro ache a sílaba forte; depois decida.', itens, (p, [sil, forte, certa, por, sentido], msg) => {
+  const leva = /[áéíóúâêô]/.test(certa);
+  p.innerHTML = `<p><b>1.</b> Toque na sílaba forte${sentido ? ` (${sentido})` : ''}:</p><div class="fichas">${sil.split('-').map(s => botao(s)).join('')}</div><div class="p2" hidden><p><b>2.</b> Precisa de acento?</p><div class="chips">${botao('Sim')}${botao('Não')}</div></div>`;
+  const bs = [...p.querySelectorAll('.fichas button')], p2 = p.querySelector('.p2');
+  bs.forEach((b, i) => { b.onclick = () => { bs.forEach(x => x.classList.remove('errada')); if (i !== forte) { b.classList.add('errada'); return msg('mau', 'Essa não é a mais forte. Fale a palavra de novo.'); } b.classList.add('certa'); bs.forEach(x => { x.disabled = true; }); p2.hidden = false; msg('', 'Certo, essa é a forte. Agora olhe como a palavra termina.'); }; });
+  p2.onclick = e => { const b = e.target.closest('button'); if (!b) return; const ok = (b.textContent === 'Sim') === leva; p2.querySelectorAll('button').forEach(x => { x.disabled = true; }); msg(ok ? 'bom' : 'mau', `${ok ? 'Certo!' : 'Não foi dessa vez.'} Escreve-se <b>${certa}</b>. ${por}`); };
+});
+}
