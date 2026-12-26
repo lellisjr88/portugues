@@ -228,7 +228,7 @@ const tonica = {
   id: 'tonica', nome: 'Sílaba tônica',
   texto: `<h3>Comece aqui: chamando de longe</h3>
     <p>Imagine chamar a Marina do outro lado da rua: "Ma-<b>RIIII</b>-na!". A voz sobe e demora no <b>ri</b>. Você acabou de achar a <b>sílaba tônica</b>, a mais forte da palavra.</p>
-    <p>As outras são mais fracas e se chamam <b>átonas</b>. Toda palavra de duas ou mais sílabas tem uma tônica, com ou sem acento escrito.</p>
+    <p>As outras são mais fracas e se chamam <b>átonas</b>. Toda palavra de duas ou mais sílabas, dita sozinha, tem uma tônica, com ou sem acento escrito.</p>
     <h3>Conte sempre do fim para o começo</h3>
     <p>Os nomes dependem do lugar da tônica, contando de trás para a frente:</p>
     ${tab(['A tônica é…', 'Nome', 'Exemplos'], [['a última', '<b>oxítona</b>', 'ca-<b>fé</b>, a-ni-<b>mal</b>'], ['a penúltima', '<b>paroxítona</b>', '<b>me</b>-sa, ja-<b>ne</b>-la'], ['a antepenúltima', '<b>proparoxítona</b>', '<b>mé</b>-di-co, <b>lâm</b>-pa-da']])}
@@ -501,7 +501,7 @@ const prosodia = {
   id: 'prosodia', nome: 'Acento na fala e na escrita',
   texto: `<h3>Comece aqui: duas ideias com o mesmo nome</h3>
     <p>A palavra <b>acento</b> tem dois usos, e misturar os dois causa muita confusão:</p>
-    ${tab(['', 'Acento da fala', 'Acento da escrita'], [['O que é', 'a força da voz em uma sílaba', 'o sinal desenhado sobre a letra'], ['Nome técnico', 'acento <b>prosódico</b> ou tônico', 'acento <b>gráfico</b>'], ['Quem tem', 'toda palavra de duas ou mais sílabas', 'só algumas palavras'], ['Percebe-se com', 'o ouvido', 'os olhos']])}
+    ${tab(['', 'Acento da fala', 'Acento da escrita'], [['O que é', 'a força da voz em uma sílaba', 'o sinal desenhado sobre a letra'], ['Nome técnico', 'acento <b>prosódico</b> ou tônico', 'acento <b>gráfico</b>'], ['Quem tem', 'toda palavra de duas ou mais sílabas, dita sozinha', 'só algumas palavras'], ['Percebe-se com', 'o ouvido', 'os olhos']])}
     <p><b>Prosódia</b> é a parte que cuida da pronúncia com a força no lugar certo.</p>
     ${linhas([['bo-<b>ne</b>-ca', 'tem acento na fala (ne), mas nenhum na escrita'], ['<b>mú</b>-si-ca', 'tem os dois, na mesma sílaba']])}
     <h3>Para que escrever o acento?</h3>
@@ -637,7 +637,8 @@ const acento3 = {
     <p>Eles levam acento quando acontecem <b>três coisas ao mesmo tempo</b>:</p>
     ${linhas([['são a parte forte', 'sa-<b>Ú</b>-de, pa-<b>ÍS</b>'], ['vêm depois de outra vogal, em outra sílaba', 'sa | ú, pa | ís: é um hiato'], ['estão sozinhos na sílaba, ou só com s', 'ú está sozinho; ís tem só o s']])}
     <h3>Quando não levam</h3>
-    ${tab(['Situação', 'Exemplo', 'Por quê'], [['outra letra na mesma sílaba', 'ju-<b>iz</b>, ru-<b>im</b>, sa-<b>ir</b>', 'z, m e r não são s'], ['<b>nh</b> logo depois', 'ra-i-<b>nh</b>a, mo-i-<b>nh</b>o', 'antes de nh, não se usa'], ['depois de ditongo, em paroxítona', 'f<b>ei</b>-u-ra', 'o u vem depois do ditongo ei']])}
+    ${tab(['Situação', 'Exemplo', 'Por quê'], [['outra letra na mesma sílaba', 'ju-<b>iz</b>, ru-<b>im</b>, sa-<b>ir</b>', 'z, m e r não são s'], ['<b>nh</b> logo depois', 'ra-i-<b>nh</b>a, mo-i-<b>nh</b>o', 'antes de nh, não se usa'], ['depois de ditongo decrescente, em paroxítona', 'f<b>ei</b>-u-ra', 'o u vem depois do ditongo ei (forte, depois fraco)'], ['vogal repetida', 'xi-<b>i</b>-ta', 'os dois i são iguais']])}
+    <p>Atenção ao ditongo <b>crescente</b> (fraco, depois forte): ele não tira o acento. Por isso se escreve <b>Guaíba</b> e <b>Guaíra</b>.</p>
     <p>Note a mudança: <b>juiz</b> não tem acento, mas <b>juízes</b> tem. No plural, o z vai para a sílaba seguinte e o í fica sozinho: ju-í-zes.</p>
     <p>Na última sílaba, mesmo depois de ditongo, o acento fica: Pi-au-<b>í</b>.</p>
     <h3>Acento que separa uma palavra da outra</h3>
@@ -657,7 +658,7 @@ const acento3 = {
     [2, 'Qual palavra está escrita corretamente?', 'rainha', [['raínha', 'Antes de nh, o i não leva acento.'], ['ráinha', 'A força está no i, e não no a.'], ['rainhá', 'A força não está na última sílaba.']], ['Ra-i-nha: o i é forte e está sozinho.', 'Mas logo depois vem nh: sem acento.', 'É igual em moinho e bainha.']],
     [2, 'Qual opção está correta?', 'O juiz conversou com os outros juízes.', [['O juíz conversou com os outros juízes.', 'Em ju-iz, o i divide a sílaba com o z: sem acento.'], ['O juiz conversou com os outros juizes.', 'Em ju-í-zes, o i está sozinho: com acento.'], ['O juíz conversou com os outros juizes.', 'Está trocado.']], ['Ju-iz: o z está na mesma sílaba. Sem acento.', 'Ju-í-zes: o z mudou de sílaba. O í ficou sozinho: acento.']],
     [3, 'Qual opção está correta?', 'Ele mantém a horta, e os filhos mantêm o jardim.', [['Ele mantêm a horta, e os filhos mantém o jardim.', 'Está trocado: agudo no singular, circunflexo no plural.'], ['Ele mantem a horta, e os filhos mantêm o jardim.', 'Oxítona terminada em em, com duas sílabas, leva acento: mantém.'], ['Ele mantém a horta, e os filhos mantém o jardim.', 'No plural, o acento é o circunflexo: mantêm.']], ['Manter é da família de ter.', 'Um só: ele mantém, como também.', 'Mais de um: eles mantêm, como têm.']],
-    [3, 'Por que <b>feiura</b> perdeu o acento e <b>saúva</b> não?', 'Porque em feiura o u vem depois de um ditongo', [['Porque feiura é proparoxítona', 'Fei-u-ra: a forte é a penúltima.'], ['Porque em saúva o u não é forte', 'Sa-Ú-va: ele é forte.'], ['Porque feiura termina em a', 'Saúva também termina em a.']], ['Fei-u-ra: antes do u há o ditongo ei. Sem acento.', 'Sa-ú-va: antes do u há só a vogal a. Com acento.', 'Isso vale quando a forte é a penúltima.']]
+    [3, 'Por que <b>feiura</b> perdeu o acento e <b>saúva</b> não?', 'Porque em feiura o u vem depois de um ditongo decrescente', [['Porque feiura é proparoxítona', 'Fei-u-ra: a forte é a penúltima.'], ['Porque em saúva o u não é forte', 'Sa-Ú-va: ele é forte.'], ['Porque feiura termina em a', 'Saúva também termina em a.']], ['Fei-u-ra: antes do u há o ditongo decrescente ei (e forte, i fraco). Sem acento.', 'Sa-ú-va: antes do u há só a vogal a. Com acento.', 'Isso vale quando a forte é a penúltima.']]
   ],
   extra(el) { PT.acento(el, 'Leva acento?', [['ba-u', 1, 'baú', 'O u é forte, está sozinho e vem depois de vogal.', 'a caixa grande'], ['ra-iz', 1, 'raiz', 'O i divide a sílaba com o z: sem acento.', 'da planta'], ['ra-i-zes', 1, 'raízes', 'O i ficou sozinho na sílaba: com acento.', 'da planta'], ['mo-i-nho', 1, 'moinho', 'Logo depois vem nh: sem acento.'], ['e-go-is-ta', 2, 'egoísta', 'O i é forte e está só com o s.'], ['vi-u-va', 1, 'viúva', 'O u é forte, está sozinho e vem depois de vogal.'], ['ca-ir', 1, 'cair', 'O i divide a sílaba com o r: sem acento.'], ['en-jo-o', 1, 'enjoo', 'O Acordo tirou o acento de oo.', 'mal-estar'], ['a-ça-i', 2, 'açaí', 'O i é forte, está sozinho e vem depois de vogal.'], ['a-in-da', 1, 'ainda', 'O i divide a sílaba com o n: sem acento.']]); }
 };
@@ -690,7 +691,7 @@ const hifen = {
     <h3>4. Palavra com h: hífen</h3>
     <p>Anti-<b>h</b>igiênico, super-<b>h</b>omem. Mas, quando o h já caiu, a palavra fica junta: desumano.</p>
     <h3>Prefixos com regra própria</h3>
-    ${tab(['Prefixo', 'O que fazer', 'Exemplo'], [['<b>co, re</b>', 'junta sempre', 'cooperar, reeleição'], ['<b>ex, vice, recém</b>', 'hífen sempre', 'ex-presidente, vice-prefeito, recém-nascido'], ['<b>pré, pró, pós</b>, com acento', 'hífen', 'pré-escolar, pós-graduação'], ['<b>pre, pro, pos</b>, sem acento', 'junta', 'preencher, promover'], ['<b>sub</b>', 'hífen antes de b, h e r', 'sub-região, mas subsolo'], ['<b>mal</b>', 'hífen antes de vogal e h', 'mal-educado, mas malfeito'], ['<b>bem</b>', 'hífen, quase sempre', 'bem-vindo, bem-estar; mas benfeitor']])}
+    ${tab(['Prefixo', 'O que fazer', 'Exemplo'], [['<b>co, re</b>', 'junta sempre', 'cooperar, reeleição'], ['<b>ex, vice, recém, além, aquém, sem</b>', 'hífen sempre', 'ex-presidente, vice-prefeito, recém-nascido, além-mar, sem-vergonha'], ['<b>circum, pan</b>', 'hífen antes de vogal, h, m e n', 'pan-americano, circum-navegação'], ['<b>pré, pró, pós</b>, com acento', 'hífen', 'pré-escolar, pós-graduação'], ['<b>pre, pro, pos</b>, sem acento', 'junta', 'preencher, promover'], ['<b>sub</b>', 'hífen antes de b, h e r', 'sub-região, mas subsolo'], ['<b>mal</b>', 'hífen antes de vogal e h', 'mal-educado, mas malfeito'], ['<b>bem</b>', 'hífen, quase sempre', 'bem-vindo, bem-estar; mas benfeitor']])}
     <p><b>Ex</b>, aqui, quer dizer "que já foi": ex-presidente.</p>
     <h3>Duas palavras que viram uma</h3>
     <p>Às vezes não há prefixo: duas palavras se unem para dar nome a outra coisa. <b>Guarda-chuva</b> não é um guarda nem é a chuva. Essas <b>palavras compostas</b> costumam ter hífen.</p>
