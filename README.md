@@ -1,9 +1,9 @@
 # ELNY Português
 
 App gratuito para aprender português do começo, com explicações simples e exemplos do dia a dia.
-Faz parte do portal [ELNY Educação](https://lellisjr88.github.io/), com o ELNY Matemática e o ELNY Informática.
+Faz parte do portal [ELNY Educação](https://elnyeducacao.com.br/), com o ELNY Matemática e o ELNY Informática.
 
-**Acesse:** https://lellisjr88.github.io/portugues/
+**Acesse:** https://elnyeducacao.com.br/portugues/
 
 ## Como funciona
 - **Aprender:** explicação que começa por uma situação comum, um recurso interativo e um exemplo resolvido um passo por vez.
