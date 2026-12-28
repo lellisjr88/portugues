@@ -35,6 +35,9 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 Para criar outro módulo: copie a estrutura do `modulo1.js`, inclua o script no `index.html` antes do `app.js` e aumente o `?v=`.
 Exercícios novos entram sempre no fim do `banco`: a posição é o código que guarda os erros.
 
+## Regra de conteúdo
+Só entra em uma aula o que tem **fonte oficial**: norma, lei, órgão público, entidade que mantém o padrão ou o fabricante do produto. Sem fonte oficial, não entra. A fonte e a data da conferência ficam anotadas neste arquivo. As aulas publicadas antes desta regra (27/12/2026) estão sendo conferidas aos poucos.
+
 ## Materiais e fontes por módulo
 Explicações, exemplos e exercícios foram escritos para este app. Os materiais de estudo serviram para levantar os assuntos e conferir o conteúdo; nenhum trecho deles foi copiado.
 
@@ -54,6 +57,6 @@ Explicações, exemplos e exercícios foram escritos para este app. Os materiais
 - Manual de Redação da Presidência da República, 2ª edição (homônimos e parônimos): https://portaldalegislacao.presidencia.gov.br/ccivil_03/manual/2a_edi%C3%A7%C3%A3o_2002/manual2.htm
 
 - Manual de Comunicação do Senado Federal (acentuação): https://www12.senado.leg.br/manualdecomunicacao/estilos/acentuacao
-- Tribunal Regional Federal da 3ª Região, Conexão Emag (pronúncia de recorde e rubrica), consultado em 26/12/2026: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/prosodia-e-silabada-definicoes-e-exemplos
+- Tribunal Regional Federal da 3ª Região, Conexão Emag (pronúncia de recorde, rubrica, gratuito, Nobel, ruim e ínterim), consultado em 26 e 27/12/2026: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/prosodia-e-silabada-definicoes-e-exemplos
 
-**Complementado com conhecimento geral de gramática:** a pronúncia de gratuito, Nobel, ruim e ínterim, parte dos exemplos de E/I e O/U e as correspondências entre verbos e nomes em -são, -ção e -ssão que não estavam nos materiais.
+**Ainda sem fonte oficial, em conferência:** parte dos exemplos de E/I e O/U e as correspondências entre verbos e nomes em -são, -ção e -ssão que não estavam nos materiais.
