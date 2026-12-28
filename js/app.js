@@ -28,6 +28,11 @@ function inicio() {
     <p class="dica">Um assunto conta como dominado com pelo menos 8 respostas e 80% de acerto.</p>`;
 }
 
+// rodapé da aula: nomes das fontes oficiais (campo fontes do assunto); sem fontes, não aparece
+function rodape(t) {
+  return t.fontes && t.fontes.length ? `<p class="fontes"><b>Fontes oficiais:</b> ${t.fontes.join('; ')}.</p>` : '';
+}
+
 function tela(m, modo, id) {
   const T = m.topicos, k = Math.max(0, T.findIndex(t => t.id === id)), top = T[k];
   const ir = (mo, t) => { location.hash = `m${m.n}-${mo}` + (mo === 'aprender' || mo === 'praticar' ? '-' + t : ''); };
@@ -40,7 +45,7 @@ function tela(m, modo, id) {
   const area = $('area'); conta();
   if (comTopicos) { chips(); $('chips').onclick = e => { const b = e.target.closest('button'); if (b) ir(modo, b.dataset.t); }; }
   if (modo === 'aprender') {
-    $('texto').innerHTML = `<h2>${top.nome}</h2>${top.texto}`;
+    $('texto').innerHTML = `<h2>${top.nome}</h2>${top.texto}${rodape(top)}`;
     $('extra').hidden = !top.extra; if (top.extra) top.extra($('extra'));
     area.innerHTML = `<h2>Exemplo resolvido passo a passo</h2><div id="ex"></div><div class="acts"><button type="button" class="go" id="agora">Praticar ${top.nome}</button></div>`;
     let vez = 0; // os três primeiros exemplos são fáceis
