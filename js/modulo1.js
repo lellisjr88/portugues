@@ -286,7 +286,7 @@ const orto = {
 };
 
 // ================= 8. S E Z =================
-const SZ = [['ca_eiro', 's', 'z', 'Vem de casa, com s.', 1], ['bele_a', 'z', 's', 'Vem do adjetivo belo: -eza.', 1], ['cheiro_o', 's', 'z', 'Final -oso, "cheio de": cheiroso.', 1], ['cafe_inho', 'z', 's', 'Café não tem s: o diminutivo é -zinho.', 1], ['me_inha', 's', 'z', 'Mesa já tem s: ele fica.', 1], ['pobre_a', 'z', 's', 'Vem do adjetivo pobre: -eza.', 1],
+const SZ = [['ca_eiro', 's', 'z', 'Vem de casa, com s.', 1], ['bele_a', 'z', 's', 'Vem do adjetivo belo: -eza.', 1], ['cheiro_o', 's', 'z', 'Final -oso, "cheio de": cheiroso.', 1], ['cafe_inho', 'z', 's', 'Café não tem s: o diminutivo é -zinho.', 1], ['me_inha: mesa pequena', 's', 'z', 'Mesa já tem s: ele fica.', 1, { z: '"Mezinha" existe, mas quer dizer remédio. A mesa pequena é mesinha.' }], ['pobre_a', 'z', 's', 'Vem do adjetivo pobre: -eza.', 1],
   ['pesqui_ar', 's', 'z', 'Vem de pesquisa, com s.', 2], ['organi_ar', 'z', 's', 'Órgão não tem s: usa-se -izar.', 2], ['campone_a', 's', 'z', 'Feminino de camponês: -esa.', 2], ['lou_a de escrever', 's', 'z', 'Depois de ditongo (ou), o som de z costuma ser s.', 2], ['rapide_', 'z', 's', 'Vem do adjetivo rápido: -ez.', 2], ['portugue_a', 's', 'z', 'Feminino de português: -esa.', 2],
   ['parali_ar', 's', 'z', 'Vem de paralisia, com s.', 3], ['moderni_ar', 'z', 's', 'Moderno não tem s: usa-se -izar.', 3], ['eles pu_eram', 's', 'z', 'Verbo pôr: as formas com som de z levam s.', 3], ['se eu qui_esse', 's', 'z', 'Verbo querer: as formas com som de z levam s.', 3], ['lapi_inho', 's', 'z', 'Lápis termina em s: ele fica.', 3], ['suavi_ar', 'z', 's', 'Suave não tem s: usa-se -izar.', 3]];
 const sz = {
@@ -305,9 +305,9 @@ const sz = {
     <p>Sempre com <b>s</b>: gostoso (cheio de gosto), cuidadosa, perigoso.</p>
     <h3>5. -isar ou -izar?</h3>
     ${linhas([['aviso + ar = avisar', 'a palavra já tinha s: só entrou o -ar'], ['real + izar = realizar', 'não havia s: entra o -izar, com z']])}
-    <p>Uma exceção bem conhecida: <b>catequese</b> tem s, mas o verbo é <b>catequizar</b>.</p>
+    <p>Quatro exceções para guardar. A palavra de origem tem s, mas o verbo termina em <b>-izar</b>: catequese, <b>catequizar</b>; batismo, <b>batizar</b>; hipnose, <b>hipnotizar</b>; síntese, <b>sintetizar</b>.</p>
     <h3>6. Diminutivos</h3>
-    <p>Se a palavra já tem <b>s</b> no final, ele fica: lápis, lapisinho; casa, casinha. Se não tem, usa-se <b>-zinho</b>: pão, pãozinho; café, cafezinho.</p>
+    <p>Se a palavra já tem <b>s</b> no final, ele fica: lápis, lapisinho; casa, casinha. Se não tem s e o diminutivo tem som de z, o final é <b>-zinho</b>: pão, pãozinho; café, cafezinho.</p>
     <h3>7. Dois atalhos</h3>
     <ul><li>Verbos <b>pôr</b> e <b>querer</b>: nas formas com som de z, sempre <b>s</b>. Eu pus, eles puseram; eu quis, se eu quisesse.</li><li>Depois de ditongo, o som de z costuma ser <b>s</b>: coisa, causa, pouso.</li></ul>
     ${resumo('olhe a família. Origem e "cheio de" levam s; qualidade tirada de adjetivo leva z; verbo novo sem s na origem leva -izar.')}`,
@@ -319,16 +319,17 @@ const sz = {
     [2, 'Complete: "Vou <b>anali_ar</b> o contrato e <b>reali_ar</b> o pagamento."', 'analisar, realizar', [['analizar, realizar', 'Análise já tem s: ele se mantém.'], ['analisar, realisar', 'Real não tem s: usa-se -izar.'], ['analizar, realisar', 'As duas estão trocadas.']], ['Análise tem s: analisar.', 'Real não tem s: real + izar = realizar.'], 'já tinha s? Fica s. Não tinha? -izar.'],
     [2, 'Qual frase está escrita corretamente?', 'Eles quiseram ajudar e puseram a mesa.', [['Eles quizeram ajudar e puseram a mesa.', 'O verbo querer usa s: quiseram.'], ['Eles quiseram ajudar e puzeram a mesa.', 'O verbo pôr usa s: puseram.'], ['Eles quizeram ajudar e puzeram a mesa.', 'Os dois verbos usam s.']], ['Nas formas de querer e pôr, o som de z é escrito com s.', 'Quis, quiseram; pus, puseram.']],
     [3, 'Em qual opção todas estão corretas?', 'timidez, holandesa, pãozinho', [['timidês, holandesa, pãozinho', 'Timidez é qualidade (de tímido): com z.'], ['timidez, holandeza, pãozinho', 'Holandesa é origem: com s.'], ['timidez, holandesa, pãosinho', 'Pão não tem s: -zinho.']], ['Timidez: qualidade, z.', 'Holandesa: origem, s.', 'Pãozinho: pão não tem s, então -zinho.']],
-    [3, 'Qual verbo é exceção à regra da família, porque a palavra de origem tem s, mas ele leva z?', 'catequizar', [['avisar', 'Segue a família: aviso, avisar.'], ['pesquisar', 'Segue a família: pesquisa, pesquisar.'], ['alisar', 'Segue a família: liso, alisar.']], ['Pela regra, catequese (com s) daria verbo com s.', 'Mas a grafia oficial é catequizar, com z.', 'É uma exceção para guardar.']]
+    [3, 'Qual verbo é exceção à regra da família, porque a palavra de origem tem s, mas ele leva z?', 'catequizar', [['avisar', 'Segue a família: aviso, avisar.'], ['pesquisar', 'Segue a família: pesquisa, pesquisar.'], ['alisar', 'Segue a família: liso, alisar.']], ['Pela regra, catequese (com s) daria verbo com s.', 'Mas a grafia oficial é catequizar, com z.', 'É uma exceção para guardar.']],
+    [2, 'De <b>batismo</b> se forma o verbo…', 'batizar', [['batisar', 'Batismo tem s, mas este verbo é uma das exceções: termina em -izar.'], ['batissar', 'Com ss, o som seria de s, e não de z.'], ['batiçar', 'O ç tem som de s, e não de z.']], ['Pela família, o esperado seria manter o s de batismo.', 'Mas batizar é exceção, como catequizar, hipnotizar e sintetizar.']]
   ],
   geradores: [lacuna(SZ)],
   extra(el) { PT.classificar(el, 'S ou Z?', ['S', 'Z'], SZ.map(([w, c, , p]) => [falta(w), c === 's' ? 0 : 1, p])); }
 };
 
 // ================= 9. G, J, X, CH, Ç =================
-const GJ = [['via_em de férias', 'g', 'j', 'O substantivo termina em -agem.', 1], ['laran_eira', 'j', 'g', 'Vem de laranja, com j.', 1], ['cai_a', 'x', 'ch', 'Depois de ditongo (ai), costuma ser x.', 1], ['reló_io', 'g', 'j', 'Final -ógio.', 1], ['en_ada', 'x', 'ch', 'Depois de en-, costuma ser x.', 1], ['pei_e', 'x', 'ch', 'Depois de ditongo (ei), costuma ser x.', 1],
+const GJ = [['via_em de férias', 'g', 'j', 'O substantivo termina em -agem.', 1, { j: '"Viajem" existe, mas é do verbo viajar: que eles viajem. O nome da coisa é viagem.' }], ['laran_eira', 'j', 'g', 'Vem de laranja, com j.', 1], ['cai_a', 'x', 'ch', 'Depois de ditongo (ai), costuma ser x.', 1], ['reló_io', 'g', 'j', 'Final -ógio.', 1], ['en_ada', 'x', 'ch', 'Depois de en-, costuma ser x.', 1], ['pei_e', 'x', 'ch', 'Depois de ditongo (ei), costuma ser x.', 1],
   ['gor_eta', 'j', 'g', 'Escreve-se com j: gorjeta.', 2], ['me_er', 'x', 'ch', 'Depois de me-, costuma ser x.', 2], ['ferru_em', 'g', 'j', 'Final -ugem.', 2], ['_iboia', 'j', 'g', 'Palavra de origem tupi: com j.', 2], ['mo_ila', 'ch', 'x', 'Mochila se escreve com ch.', 2], ['en_ame de abelhas', 'x', 'ch', 'Depois de en-, costuma ser x.', 2],
-  ['en_er o copo', 'ch', 'x', 'Exceção: vem de cheio, com ch.', 3], ['que eles via_em amanhã', 'j', 'g', 'É o verbo viajar: com j em todas as formas.', 3], ['me_a de cabelo', 'ch', 'x', 'Exceção à regra do me-: mecha.', 3], ['privilé_io', 'g', 'j', 'Final -égio.', 3], ['pa_em de casamento', 'j', 'g', 'Exceção ao final -agem: pajem.', 3]];
+  ['en_er o copo', 'ch', 'x', 'Exceção: vem de cheio, com ch.', 3], ['que eles via_em amanhã', 'j', 'g', 'É o verbo viajar: com j em todas as formas.', 3, { g: '"Viagem" existe, mas é o nome da coisa: a viagem. Aqui é o verbo: que eles viajem.' }], ['me_a de cabelo', 'ch', 'x', 'Exceção à regra do me-: mecha.', 3, { x: '"Mexa" existe, mas é do verbo mexer. A de cabelo é mecha.' }], ['privilé_io', 'g', 'j', 'Final -égio.', 3], ['pa_em de casamento', 'j', 'g', 'Exceção ao final -agem: pajem.', 3]];
 const gjx = {
   id: 'gjx', nome: 'G, J, Ç, X e CH',
   texto: `<h3>Comece aqui: a mala pronta</h3>
@@ -729,8 +730,8 @@ const FONTES = {
   digrafos: [ACORDO],
   silabas: [ACORDO],
   orto: [ACORDO, VOLP],
-  sz: [SC, TCEPR],
-  gjx: [SC],
+  sz: [VOLP, SC, RS, TCEPR],
+  gjx: [VOLP, SC, RS, TCEPR],
   hsao: [ACORDO, VOLP, FORM, SC, RS, TCEPR],
   eiou: [ACORDO, VOLP, FORM, RS, PRES, 'Tribunal de Contas de Goiás, verbos em -ear', 'Tribunal de Justiça de Minas Gerais, verbos em -ear'],
   homonimos: [PRES],
