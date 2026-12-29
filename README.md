@@ -17,7 +17,8 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 | Módulo | Situação |
 |---|---|
 | 1. Fonologia (19 assuntos: letra e som, vogais, encontros, sílabas, ortografia, homônimos, porquês, acentuação e hífen) | ✅ |
-| 2. Morfologia | em breve |
+| 2. Morfologia, parte 1 de 3 (7 assuntos: partes da palavra, prefixo e sufixo, união de palavras, dez classes, substantivo e adjetivo) | ✅ |
+| 2. Morfologia, partes 2 e 3 (pronome, artigo, numeral, advérbio, preposição, conjunção, verbo e interjeição) | em breve |
 | 3. Sintaxe | em breve |
 | 4. Semântica | em breve |
 | 5. Estilística | em breve |
@@ -28,15 +29,16 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 | `index.html` | Página única |
 | `css/app.css` | Visual, com modo claro e escuro |
 | `js/motor.js` | Motor de exercícios, progresso, erros, desafio e diagnóstico (objeto `PT`) |
-| `js/recursos.js` | Recursos interativos: contar sons, separar sílabas, achar a sílaba forte, decidir o acento |
+| `js/recursos.js` | Recursos interativos: contar sons, separar sílabas, achar a sílaba forte, decidir o acento, montar palavras, descobrir a classe |
 | `js/modulo1.js` | Módulo 1: Fonologia |
+| `js/modulo2.js` | Módulo 2: Morfologia |
 | `js/app.js` | Telas e lista de módulos (`TRILHA`) |
 
 Para criar outro módulo: copie a estrutura do `modulo1.js`, inclua o script no `index.html` antes do `app.js` e aumente o `?v=`.
 Exercícios novos entram sempre no fim do `banco`: a posição é o código que guarda os erros.
 
 ## Regra de conteúdo
-As aulas com fonte oficial mostram no rodapé o nome dela: norma, lei, órgão público ou a academia que cuida da língua. Os endereços ficam neste arquivo. Conhecimento básico pode ficar sem fonte. Dado que precisa de comprovação e não tem fonte sai da aula, e o que estiver errado é corrigido. Não valem como fonte blogs, Wikipédia nem sites de cursos. No código, é o campo `fontes` do assunto (lista `FONTES`, no fim do `js/modulo1.js`).
+As aulas com fonte oficial mostram no rodapé o nome dela: norma, lei, órgão público ou a academia que cuida da língua. Os endereços ficam neste arquivo. Conhecimento básico pode ficar sem fonte. Dado que precisa de comprovação e não tem fonte sai da aula, e o que estiver errado é corrigido. Não valem como fonte blogs, Wikipédia nem sites de cursos. No código, é o campo `fontes` do assunto (lista `FONTES`, no fim de cada `js/moduloN.js`).
 
 O VOLP confirma a grafia, mas não a regra: regra de escrita precisa do Acordo, de manual ou de gramática de órgão oficial. Antes de usar uma forma errada como alternativa, conferir no VOLP se ela não existe com outro sentido.
 
@@ -68,3 +70,23 @@ Explicações, exemplos e exercícios foram escritos para este app. Os materiais
 - Tribunal Regional Federal da 3ª Região, Conexão Emag (pronúncia de recorde, rubrica, gratuito, Nobel, ruim e ínterim): https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/prosodia-e-silabada-definicoes-e-exemplos
 
 **Conferidos ponto a ponto em 28/12/2026:** "S ou Z", "G, J, Ç, X e CH", "E ou I, O ou U" e "H e os finais -são, -ção, -ssão". Formas trocadas que existem no VOLP com outro sentido: mezinha (remédio), guaxe (ave), alizar (guarnição de madeira). Sem rodapé, por serem conteúdo básico sem fonte anotada: Letra e som, Vogal, semivogal e consoante e Sílaba tônica.
+
+### Módulo 2: Morfologia (parte 1)
+**Ordem dos assuntos:** a do curso de gramática da professora Pamba.
+
+**Materiais de estudo consultados**
+- Professora Pamba: apostilas de Substantivos e de Adjetivo
+- Resumos de Formação de palavras, Classes de palavras e Morfologia (parte 1)
+- Português: Esquemas e Resumos (formação de palavras, substantivo e adjetivo)
+
+**Fontes oficiais** (consultadas em 28/12/2026)
+- Rede e-Tec Brasil, Português Instrumental, aula 8 (radical, prefixo, sufixo, desinência; derivação prefixal, sufixal e parassintética; composição; hibridismo e onomatopeia): https://proedu.rnp.br/bitstream/handle/123456789/602/Aula_08.pdf?sequence=9
+- Universidade Federal de Minas Gerais, Faculdade de Letras, material de morfologia (derivação regressiva; lido no trecho da busca): https://grad.letras.ufmg.br/arquivos/monitoria/Aula2_gram_morfologia.pdf
+- Universidade Federal de Sergipe, Colégio de Aplicação, roteiro de classes de palavras (as dez classes; tipos de substantivo; a classe depende da frase): https://daffy.ufs.br/uploads/page_attach/path/8822/Roteiro_de_estudos_VI-classes_de_palavras.pdf
+- Assembleia Legislativa do Estado de São Paulo, manual, itens 53 a 61 (feminino, gêneros que geram dúvida, plural de compostos e de -ão, aumentativo e diminutivo, superlativo). É anterior ao Acordo Ortográfico: não usar para acento e hífen: https://www.al.sp.gov.br/arquivos/documentacao/estudos-e-manuais/ManualRA.pdf
+- Tribunal Regional Federal da 3ª Região, Conexão Emag (plural de adjetivos compostos e cores): https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/concordancia-nominal-ii
+- VOLP, Academia Brasileira de Letras (grafia, gênero e plurais): https://www.academia.org.br/nossa-lingua/busca-no-vocabulario
+
+**O que o VOLP mudou nas aulas:** "noitecer" existe, por isso "anoitecer" não serve de exemplo de parassíntese; "couves-flor" e "couves-flores" valem as duas; "champanha" vale nos dois gêneros. Não usar esses casos em exercício de resposta única.
+
+**Básico, sem fonte oficial anotada:** plural das palavras em -r, -z, -m, -l e -s; abreviação e sigla; derivação imprópria; comparativo; posição do adjetivo; locuções adjetivas.

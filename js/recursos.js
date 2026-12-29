@@ -1,13 +1,14 @@
 /* Recursos interativos do ELNY Português (somam-se ao objeto PT do motor).
-   PT.sons: contar letras e sons · PT.corta: separar sílabas · PT.toque: achar a sílaba forte · PT.acento: decidir o acento */
+   PT.sons: contar letras e sons · PT.corta: separar sílabas · PT.toque: achar a sílaba forte · PT.acento: decidir o acento
+   PT.montar: juntar prefixo, base e sufixo · PT.frase: descobrir a classe de cada palavra da frase */
 'use strict';
 {
 const botao = (t, c = '') => `<button type="button" class="${c}">${t}</button>`;
 // percorre uma lista embaralhada; cada recurso só desenha o item atual
-function roda(el, titulo, dica, itens, desenha) {
+function roda(el, titulo, dica, itens, desenha, rotulo = 'Outra palavra') {
   let fila = PT.embaralhar(itens), i = 0;
   const vai = () => {
-    el.innerHTML = `<h2>${titulo}</h2><p class="dica">${dica}</p><div class="palco"></div><div class="msg3" role="status" hidden></div><div class="acts"><button type="button" class="outro">Outra palavra</button></div>`;
+    el.innerHTML = `<h2>${titulo}</h2><p class="dica">${dica}</p><div class="palco"></div><div class="msg3" role="status" hidden></div><div class="acts"><button type="button" class="outro">${rotulo}</button></div>`;
     const m = el.querySelector('.msg3'), msg = (cls, t) => { m.hidden = false; m.className = 'msg3 ' + cls; m.innerHTML = t; };
     el.querySelector('.outro').onclick = () => { if (++i === fila.length) { i = 0; fila = PT.embaralhar(itens); } vai(); el.querySelector('.outro').focus({ preventScroll: true }); };
     desenha(el.querySelector('.palco'), fila[i], msg);
@@ -62,4 +63,37 @@ PT.acento = (el, titulo, itens) => roda(el, titulo, 'A palavra aparece sem acent
   bs.forEach((b, i) => { b.onclick = () => { bs.forEach(x => x.classList.remove('errada')); if (i !== forte) { b.classList.add('errada'); return msg('mau', 'Essa não é a mais forte. Fale a palavra de novo.'); } b.classList.add('certa'); bs.forEach(x => { x.disabled = true; }); p2.hidden = false; msg('', 'Certo, essa é a forte. Agora olhe como a palavra termina.'); }; });
   p2.onclick = e => { const b = e.target.closest('button'); if (!b) return; const ok = (b.textContent === 'Sim') === leva; p2.querySelectorAll('button').forEach(x => { x.disabled = true; }); msg(ok ? 'bom' : 'mau', `${ok ? 'Certo!' : 'Não foi dessa vez.'} Escreve-se <b>${certa}</b>. ${por}`); };
 });
+
+// ---------- montar palavras ----------
+// item: { base, d: sentido da base, pre: [prefixos], suf: [sufixos], r: { 'in|mente': [palavra, sentido] }, n: { 'en|': aviso quando não forma palavra } }
+PT.montar = (el, titulo, dica, itens) => roda(el, titulo, dica, itens, (p, it, msg) => {
+  let a = '', z = '';
+  const grupo = (l, nome, lista, v, mostra) => !lista.length ? '' : `<p class="dica rot">${nome}</p><div class="chips" data-l="${l}">${['', ...lista].map(x => `<button type="button" data-v="${x}" aria-pressed="${x === v}">${x ? mostra(x) : 'nada'}</button>`).join('')}</div>`;
+  const des = () => {
+    p.innerHTML = `<div class="fichas">${a ? `<span class="junto">${a}<small>prefixo</small></span>` : ''}<span>${it.base}<small>palavra</small></span>${z ? `<span class="junto">${z}<small>sufixo</small></span>` : ''}</div>
+      ${grupo('a', 'Antes:', it.pre, a, x => x + '-')}${grupo('z', 'Depois:', it.suf, z, x => '-' + x)}`;
+    const k = a + '|' + z, r = it.r[k];
+    if (!a && !z) msg('', `<b>${it.base}</b>: ${it.d} Agora toque em um pedaço para juntar.`);
+    else if (r) msg('bom', `<b>${r[0]}</b>: ${r[1]}`);
+    else msg('mau', (it.n && it.n[k]) || 'Essa combinação não forma palavra. Troque um dos pedaços.');
+  };
+  p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const l = b.parentNode.dataset.l, v = b.dataset.v; if (l === 'a') a = v; else z = v; des(); p.querySelector(`[data-l="${l}"] [data-v="${v}"]`).focus({ preventScroll: true }); };
+  des();
+});
+
+// ---------- descobrir a classe ----------
+// nomes: { sub: 'substantivo', ... } · porque: { sub: 'dá nome a algo.' } · item: ['O/art jantar/sub esfriou/ver', { 1: 'motivo próprio' }]
+PT.frase = (el, titulo, dica, nomes, porque, itens) => roda(el, titulo, dica, itens, (p, [f, meu = {}], msg) => {
+  const ps = f.split(' ').map(x => x.split('/')), feitas = new Set(); let at = -1;
+  p.innerHTML = `<div class="fichas frase">${ps.map(([w], i) => `<button type="button" data-i="${i}">${w}</button>`).join('')}</div><div class="chips" hidden>${Object.keys(nomes).map(k => `<button type="button" data-k="${k}">${nomes[k]}</button>`).join('')}</div>`;
+  const fs = p.querySelector('.frase'), cs = p.querySelector('.chips'), limpa = i => ps[i][0].replace(/[!?,.]/g, '');
+  fs.onclick = e => { const b = e.target.closest('button'); if (!b || feitas.has(+b.dataset.i)) return; at = +b.dataset.i; fs.querySelectorAll('button').forEach(x => { x.classList.toggle('junto', x === b); x.classList.remove('errada'); }); cs.hidden = false; msg('', `O que <b>${limpa(at)}</b> faz nesta frase? Escolha a classe.`); };
+  cs.onclick = e => {
+    const b = e.target.closest('button'); if (!b || at < 0) return;
+    const c = ps[at][1], alvo = fs.children[at], w = limpa(at);
+    if (b.dataset.k !== c) { alvo.classList.add('errada'); return msg('mau', `Ainda não. ${nomes[b.dataset.k][0].toUpperCase() + nomes[b.dataset.k].slice(1)}: ${porque[b.dataset.k]} Não é o que <b>${w}</b> faz aqui.`); }
+    feitas.add(at); alvo.classList.remove('junto', 'errada'); alvo.classList.add('certa'); alvo.innerHTML = `${ps[at][0]}<small>${nomes[c]}</small>`; cs.hidden = true;
+    msg('bom', `Isso: <b>${w}</b> é ${nomes[c]}. ${meu[at] || nomes[c][0].toUpperCase() + nomes[c].slice(1) + ': ' + porque[c]}${feitas.size === ps.length ? ' <b>Frase completa!</b>' : ''}`); at = -1;
+  };
+}, 'Outra frase');
 }

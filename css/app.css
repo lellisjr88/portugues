@@ -140,6 +140,7 @@ details[open]{padding-bottom:14px}
 .fichas .mudo{border-style:dashed;color:var(--soft)}
 .fichas .certa{background:var(--okbg);border-color:var(--ok)}
 .fichas .errada{background:var(--badbg);border-color:var(--bad)}
+.rot{margin:12px 0 6px}
 .corte{gap:4px}
 .corte .novo{margin-left:14px;border-color:var(--acc);background:var(--acc);color:var(--sobre)}
 .msg3{margin:12px 0 0;padding:10px 14px;border-radius:10px;border-left:5px solid var(--acc);background:var(--bg)}

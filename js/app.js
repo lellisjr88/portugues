@@ -8,7 +8,7 @@ const TRILHA = [
   ['Os sons e a escrita', [
     [1, 'Fonologia', 'Letras e sons, sílabas, sílaba forte, ortografia, porquês, acentuação e hífen.']]],
   ['As palavras e a frase', [
-    [2, 'Morfologia', 'Como as palavras se formam e as classes: substantivo, adjetivo, pronome, verbo e as outras.'],
+    [2, 'Morfologia', 'Como as palavras se formam, as dez classes, substantivo e adjetivo. Em breve: pronome, verbo e as outras.'],
     [3, 'Sintaxe', 'Sujeito, predicado, crase, concordância, regência, colocação dos pronomes e pontuação.']]],
   ['O sentido e o estilo', [
     [4, 'Semântica', 'Linguagem, língua, fala, escrita e o sentido das palavras.'],
@@ -58,7 +58,8 @@ function tela(m, modo, id) {
   } else if (modo === 'desafio') {
     const gerar = () => { const um = t => t.geradores && Math.random() < .6 ? PT.gerada(t, PT.rnd(1, 3)) : PT.pick(t.banco), out = [], ids = new Set();
       const poe = t => { for (let i = 0; i < 40; i++) { const q = um(t); if (!ids.has(q.id)) { ids.add(q.id); out.push(q); return; } } };
-      PT.embaralhar(T).forEach(poe); PT.embaralhar(T).slice(0, Math.max(0, 15 - T.length)).forEach(poe); return PT.embaralhar(out).slice(0, 15); };
+      // todos os assuntos entram; módulo com menos de 15 assuntos dá mais voltas
+      for (let v = 0; v < 6 && out.length < 15; v++) PT.embaralhar(T).forEach(t => { if (out.length < 15) poe(t); }); return PT.embaralhar(out); };
     PT.desafio(area, { gerar, chave: 'mod' + m.n, irPara: t => ir('aprender', t), fim: conta });
   } else {
     const roda = () => { const l = PT.listaErros().slice(0, 10); conta();
