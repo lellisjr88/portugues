@@ -1,0 +1,30 @@
+// Gerado por ferramentas/gerar-paginas.js. Um endereço publicado não muda mais.
+'use strict';
+const ENDERECOS = {
+  fonema: 'letra-e-som',
+  vogais: 'vogal-semivogal-e-consoante',
+  encvoc: 'ditongo-tritongo-e-hiato',
+  digrafos: 'digrafo-e-encontro-consonantal',
+  silabas: 'divisao-silabica',
+  tonica: 'silaba-tonica',
+  orto: 'ortografia',
+  sz: 's-ou-z',
+  gjx: 'g-j-c-cedilha-x-e-ch',
+  hsao: 'h-inicial-sao-cao-e-ssao',
+  eiou: 'e-ou-i-o-ou-u',
+  homonimos: 'homonimos-e-paronimos',
+  porques: 'uso-dos-porques',
+  prosodia: 'acento-na-fala-e-na-escrita',
+  notacoes: 'sinais-da-escrita',
+  acento1: 'acentuacao-oxitonas-e-proparoxitonas',
+  acento2: 'acentuacao-paroxitonas',
+  acento3: 'acentuacao-hiatos-e-casos-especiais',
+  hifen: 'uso-do-hifen',
+  partes: 'partes-da-palavra',
+  derivacao: 'prefixo-e-sufixo',
+  composicao: 'composicao-de-palavras',
+  classes: 'classes-de-palavras',
+  subst1: 'tipos-de-substantivo',
+  subst2: 'substantivo-genero-plural-e-grau',
+  adjetivo: 'adjetivo'
+};

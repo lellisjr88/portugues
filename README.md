@@ -37,6 +37,17 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 Para criar outro módulo: copie a estrutura do `modulo1.js`, inclua o script no `index.html` antes do `app.js` e aumente o `?v=`.
 Exercícios novos entram sempre no fim do `banco`: a posição é o código que guarda os erros.
 
+## Páginas de aula e Google
+Cada aula tem uma página própria, como `/portugues/uso-do-hifen/`, com o texto já escrito nela, para aparecer nas buscas. Essas pastas, o `js/enderecos.js` e o `sitemap.xml` são **gerados**: não edite à mão.
+
+Sempre que criar ou mudar uma aula, ou aumentar o `?v=`, rode na raiz do repositório e publique tudo junto:
+
+```
+node ferramentas/gerar-paginas.js
+```
+
+Um endereço publicado não muda, mesmo que o nome da aula mude. Os links antigos, com `#`, continuam funcionando.
+
 ## Regra de conteúdo
 As aulas com fonte oficial mostram no rodapé o nome dela: norma, lei, órgão público ou a academia que cuida da língua. Os endereços ficam neste arquivo. Conhecimento básico pode ficar sem fonte. Dado que precisa de comprovação e não tem fonte sai da aula, e o que estiver errado é corrigido. Não valem como fonte blogs, Wikipédia nem sites de cursos. No código, é o campo `fontes` do assunto (lista `FONTES`, no fim de cada `js/moduloN.js`).
 
