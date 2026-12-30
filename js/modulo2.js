@@ -1,4 +1,4 @@
-/* Módulo 2 — Morfologia (parte 1 de 3: formação de palavras, dez classes, substantivo e adjetivo)
+/* Módulo 2 — Morfologia (partes 1 e 2 de 3: formação de palavras, dez classes, substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição e conjunção)
    Cada exercício do banco: [nível 1-3, pergunta, resposta certa, [[errada, por que está errada]...], [passos], para lembrar]
    Acrescente exercícios novos sempre NO FIM do banco: a posição é o código usado para guardar os erros.
    Textos, exemplos e exercícios escritos para este app. Fontes de conferência: ver README.md. */
@@ -429,12 +429,501 @@ const adjetivo = {
   extra(el) { PT.frase(el, 'Nome ou qualidade?', 'Toque em cada palavra e diga se ela dá nome, se diz como é ou se faz outra coisa.', SA, PSA, FR_ADJ); }
 };
 
-const TODOS = [partes, derivacao, composicao, classes, subst1, subst2, adjetivo];
+// ================= PARTE 2: ajudantes =================
+// lista de perguntas prontas: [pergunta, certa, [[errada, porquê]...], [passos], nível, para lembrar]
+const deLista = l => nv => { const [q, certa, erradas, passos, , mac] = pick(l.filter(x => x[4] === nv)); return { nv, q, certa, erradas, passos, mac }; };
+// frase com palavra destacada: [frase, tipo, porquê, nível, tipos que não podem aparecer como errada]
+const deTipo = (l, nomes, ideia, pergunta) => nv => {
+  const [f, c, por, , fora = []] = pick(l.filter(x => x[3] === nv));
+  return { nv, q: `${pergunta}<br>${f}`, certa: nomes[c], erradas: embaralhar(Object.keys(nomes).filter(k => k !== c && !fora.includes(k))).slice(0, 3).map(k => [nomes[k], `${nomes[k]}: ${ideia[k]} Não é o caso aqui.`]), passos: [por, `<mark>${nomes[c]}</mark>: ${ideia[c]}`] };
+};
+
+// ================= 8. PRONOME PESSOAL E DE TRATAMENTO =================
+const OBL = [
+  ['Este bolo é para ___ comer agora.', 'eu', [['mim', 'Quem vai comer? Eu. Antes de uma ação feita por mim, use eu.'], ['me', 'Me não faz a ação de comer.']], ['Há um verbo depois: comer.', 'Quem come? Eu. O pronome faz a ação: <mark>eu</mark>.'], 1, 'para eu fazer; para mim, ponto final.'],
+  ['Ela trouxe um presente para ___.', 'mim', [['eu', 'Não há ação depois. Depois de "para", sem ação, use mim.'], ['me', 'Depois de "para" não se usa me.']], ['Depois da lacuna não há verbo.', 'O pronome só completa "para": <mark>mim</mark>.'], 1, 'para eu fazer; para mim, ponto final.'],
+  ['Vocês querem ir ___ ao cinema? Eu e a Lia já temos ingresso.', 'conosco', [['com nós', 'Sozinho, "com nós" vira uma palavra só: conosco.'], ['consigo', 'Consigo é "com ele mesmo" ou "com ela mesma".']], ['Eu e a Lia: nós.', 'Com + nós: <mark>conosco</mark>.'], 1],
+  ['Tia Rosa ligou. ___ chega amanhã.', 'Ela', [['Lhe', 'Lhe quer dizer "a ela". Aqui o pronome faz a ação.'], ['A', 'O pronome "a" recebe a ação. Quem chega é ela.']], ['Quem chega? A tia Rosa.', 'O pronome faz a ação: <mark>ela</mark>.'], 1],
+  ['Pode me emprestar o carregador? Prometo cuidar bem ___.', 'dele', [['de o', 'Depois de "de", use ele: de + ele, dele.'], ['de lhe', 'Lhe não vem depois de preposição.']], ['Cuidar de quê? Do carregador.', 'De + ele: <mark>dele</mark>.'], 1],
+  ['Encontrei o Beto e ___ avisei da reunião.', 'o', [['ele', 'Na escrita formal, quem recebe a ação direta é o, e não ele.'], ['eu', 'Eu é quem fala. Quem foi avisado foi o Beto.']], ['Avisei quem? O Beto.', 'O pronome recebe a ação, sem preposição: <mark>o</mark>.'], 2],
+  ['Falei com a diretora e ___ entreguei o relatório.', 'lhe', [['a', 'Entreguei o relatório a ela. Com esse "a" no meio, use lhe.'], ['ela', 'Na escrita formal, ela sem preposição fica para quem faz a ação.']], ['Entreguei o relatório a quem? <b>A</b> ela.', '"A ela" cabe em uma palavra: <mark>lhe</mark>.'], 2, 'lhe = a ele, a ela, a você.'],
+  ['Isso fica só entre ___ e você.', 'mim', [['eu', 'Entre é preposição. Depois dela, sem ação, use mim.'], ['me', 'Me não vem depois de preposição.']], ['Entre é preposição.', 'Não há ação feita pelo pronome: <mark>mim</mark>.'], 2],
+  ['Quero comprar aquela mesa. Vou ___ no sábado.', 'comprá-la', [['comprar-a', 'Depois de r, o "a" vira la, e o r sai.'], ['comprá-lhe', 'Lhe equivale a "a ela". Quem compra, compra algo, sem esse "a": use la.']], ['Comprar + a.', 'O verbo termina em r: o r sai, e o "a" vira <b>la</b>.', 'Fica <mark>comprá-la</mark>.'], 2],
+  ['O gerente pediu para ___ fecharmos a loja.', 'nós', [['nos', 'Nos recebe a ação. Quem fecha a loja faz a ação: nós.'], ['conosco', 'Conosco é "com nós".']], ['Quem fecha a loja? Nós.', 'O pronome faz a ação: <mark>nós</mark>.'], 2],
+  ['Foi difícil para ___ entender o contrato.', 'mim', [['eu', 'Mude a ordem: "Entender o contrato foi difícil para mim". O pronome completa "difícil".'], ['me', 'Me não vem depois de preposição.']], ['Mude a ordem: "Entender o contrato foi difícil para…".', 'Agora se vê que o pronome não faz a ação, só completa "difícil para".', 'Resposta: <mark>mim</mark>.'], 3, 'na dúvida, mude a ordem da frase.'],
+  ['As crianças fizeram os desenhos e ___ na parede.', 'colaram-nos', [['colaram-os', 'Depois de som nasal, como -am, o "os" vira nos.'], ['colaram-los', 'O los aparece depois de r, s ou z. Aqui o verbo termina em -am.']], ['Colaram + os.', 'O verbo termina em som nasal: -am.', 'O "os" vira <b>nos</b>: <mark>colaram-nos</mark>.'], 3],
+  ['Antes de ___ assinar, leia tudo para mim.', 'eu', [['mim', 'Quem assina? Eu. O pronome faz a ação.'], ['me', 'Aqui o pronome faz a ação de assinar.']], ['Quem vai assinar? Eu.', 'Há ação depois, feita pelo pronome: <mark>eu</mark>.'], 3],
+  ['Entre ___ e ti não há segredo.', 'mim', [['eu', 'Depois de "entre" vêm as formas mim e ti.'], ['me', 'Me não vem depois de preposição.']], ['Entre pede as formas que vêm depois de preposição.', 'Eu vira mim, e tu vira ti: <mark>mim</mark>.'], 3]
+].map(([f, ...r]) => [`Qual palavra completa a frase, na escrita formal?<br>${f.replace('___', '<b>____</b>')}`, ...r]);
+const pronome1 = {
+  id: 'pronome1', nome: 'Pronome pessoal e de tratamento',
+  texto: `<h3>Comece aqui: o recado da Carla</h3>
+    <p>Leia em voz alta: "A Carla ligou. A Carla disse que a Carla vai atrasar e pediu para esperarmos a Carla."</p>
+    <p>Cansa, não é? Agora assim: "A Carla ligou. <b>Ela</b> disse que vai atrasar e pediu para <b>a</b> esperarmos."</p>
+    <p><b>Pronome</b> é a palavra que fica <b>no lugar</b> do nome ou <b>acompanha</b> o nome, apontando para ele. Há seis tipos, e vamos ver um pouco em cada aula. Os primeiros são os <b>pessoais</b>.</p>
+    <h3>1. As três pessoas da conversa</h3>
+    ${linhas([['1ª pessoa', 'quem fala: <b>eu, nós</b>'], ['2ª pessoa', 'com quem se fala: <b>tu, vós</b>'], ['3ª pessoa', 'de quem se fala: <b>ele, ela, eles, elas</b>']])}
+    <h3>2. Quem faz e quem recebe</h3>
+    ${linhas([['<b>Eu</b> chamei a Carla.', 'eu fiz a ação'], ['A Carla <b>me</b> chamou.', 'eu recebi a ação']])}
+    <p>É a mesma pessoa, mas a palavra mudou. O pronome que <b>faz</b> a ação é o do <b>caso reto</b>. O que <b>completa</b> a ação é o <b>oblíquo</b>.</p>
+    ${tab(['Pessoa', 'Reto (faz)', 'Oblíquo sem preposição', 'Oblíquo com preposição'], [['1ª, um', 'eu', 'me', 'mim, comigo'], ['2ª, um', 'tu', 'te', 'ti, contigo'], ['3ª, um', 'ele, ela', 'o, a, lhe, se', 'ele, ela, si, consigo'], ['1ª, mais de um', 'nós', 'nos', 'nós, conosco'], ['2ª, mais de um', 'vós', 'vos', 'vós, convosco'], ['3ª, mais de um', 'eles, elas', 'os, as, lhes, se', 'eles, elas, si, consigo']])}
+    <p>Preposição é a palavrinha que liga, como <b>para, de, com, entre</b>. Ela tem uma aula só dela mais adiante.</p>
+    <h3>3. "O" ou "lhe"?</h3>
+    ${linhas([['Vi <b>o Beto</b>. Eu <b>o</b> vi.', 'sem preposição: o, a, os, as'], ['Dei a chave <b>ao Beto</b>. Eu <b>lhe</b> dei a chave.', 'com "a" antes da pessoa: lhe, lhes']])}
+    <p>Na conversa, quase todo mundo diz "eu vi ele", e todos entendem. Na escrita formal, prefira "eu <b>o</b> vi".</p>
+    <h3>4. Por que aparece "lo" e "no"?</h3>
+    <p>É só ajuste de som, quando o pronome vem depois do verbo:</p>
+    ${linhas([['comprar + a = comprá-<b>la</b>', 'verbo em r, s ou z: a letra sai, e entra lo, la, los, las'], ['colaram + os = colaram-<b>nos</b>', 'verbo com som nasal no fim: no, na, nos, nas']])}
+    <h3>5. Eu ou mim?</h3>
+    <p>Olhe o que vem <b>depois</b> e pergunte quem faz a ação:</p>
+    ${linhas([['Isto é para <b>eu</b> ler.', 'quem lê? Eu. Faz a ação: eu'], ['Isto é para <b>mim</b>.', 'nenhuma ação depois: mim'], ['Fica entre <b>mim</b> e você.', 'depois de "entre", sem ação: mim']])}
+    <p>Uma pegadinha: "Foi difícil <b>para mim</b> entender." Há um verbo depois, mas mude a ordem: "Entender foi difícil <b>para mim</b>." O pronome completa "difícil"; por isso é mim.</p>
+    <h3>6. Pronomes de tratamento</h3>
+    <p>São as formas de se dirigir a alguém: <b>você</b>, no dia a dia; <b>o senhor, a senhora</b>, com respeito; e as formas de cerimônia.</p>
+    ${tab(['Forma', 'Para quem'], [['Vossa Excelência', 'altas autoridades, como governadores, deputados e senadores'], ['Vossa Senhoria', 'outras autoridades e pessoas em geral, em textos formais'], ['Vossa Magnificência', 'reitores de universidade'], ['Vossa Santidade', 'o papa'], ['Vossa Eminência', 'cardeais'], ['Vossa Majestade', 'reis e rainhas'], ['Vossa Alteza', 'príncipes e princesas']])}
+    <p>As regras de cerimônia mudam. No governo federal, um decreto de 2019 manda usar só <b>senhor</b> e <b>senhora</b> na comunicação com os agentes públicos, com algumas exceções.</p>
+    <h3>7. Falo com você, mas o verbo é o de "ele"</h3>
+    ${linhas([['Você <b>trouxe</b> <b>seu</b> documento?', 'como em: ele trouxe seu documento'], ['Vossa Excelência <b>trouxe</b> <b>sua</b> proposta?', 'igual. Não é "trouxestes vossa"']])}
+    <p>E a palavra que diz como a pessoa é acompanha a <b>pessoa</b>: "Vossa Excelência está cansad<b>o</b>", para um homem; "cansad<b>a</b>", para uma mulher.</p>
+    <p><b>Vossa</b> é para falar <b>com</b> a pessoa. <b>Sua</b> é para falar <b>dela</b>: "Sua Santidade viajou ontem."</p>
+    ${resumo('reto faz a ação (eu, ele, nós); oblíquo completa (me, o, lhe, mim). "Para eu ler", mas "para mim". Lhe equivale a "a ele". Você e Vossa Excelência usam o verbo de "ele". Vossa: falo com; Sua: falo de.')}`,
+  banco: [
+    [1, 'Em <b>Marcos saiu cedo, mas ele já voltou</b>, a palavra <b>ele</b> está no lugar de quem?', 'Marcos', [['cedo', 'Cedo mostra quando ele saiu.'], ['quem fala', 'Quem fala é eu. Ele é a pessoa de quem se fala.']], ['Quem voltou? Marcos.', 'Ele evita repetir o nome: é um pronome pessoal.']],
+    [1, 'Qual pronome mostra <b>quem está falando</b>?', 'eu', [['tu', 'Tu é a pessoa com quem se fala.'], ['ela', 'Ela é a pessoa de quem se fala.'], ['eles', 'Eles são as pessoas de quem se fala.']], ['1ª pessoa: quem fala.', 'Eu, se for uma; nós, se for mais de uma.']],
+    ce(1, 'Em <b>Ana me chamou</b>, a palavra <b>me</b> mostra quem fez a ação.', false, ['Quem chamou? Ana.', 'Me mostra quem recebeu o chamado.', 'É um pronome oblíquo.']),
+    [2, 'Qual frase está de acordo com a escrita formal?', 'Você esqueceu sua blusa.', [['Você esqueceste tua blusa.', 'Com você, o verbo é o de ele: esqueceu.'], ['Você esqueceis vossa blusa.', 'Com você, o verbo é o de ele: esqueceu.']], ['Troque você por ele: "ele esqueceu sua blusa".', 'O verbo e o "sua" ficam iguais com você.'], 'você fala com a pessoa, mas usa o verbo de ele.'],
+    [2, 'A quem se destina o tratamento <b>Vossa Santidade</b>?', 'Ao papa', [['A um padre', 'Santidade é só para o papa.'], ['A um reitor', 'Para reitor: Vossa Magnificência.'], ['A um rei', 'Para rei: Vossa Majestade.']], ['Santidade é o tratamento reservado ao papa.', 'Falando dele, e não com ele: Sua Santidade.']],
+    ce(2, 'Para <b>falar de</b> uma senadora que não está presente, a forma é <b>Sua Excelência</b>.', true, ['Vossa: falo com a pessoa.', 'Sua: falo da pessoa.', 'Ela não está na conversa: Sua Excelência.']),
+    [2, 'Em <b>Eu lhe mandei a foto</b>, <b>lhe</b> equivale a…', 'a você, ou a ele, ou a ela', [['a foto', 'A foto é a coisa mandada. Lhe é quem a recebeu.'], ['eu', 'Eu mandei. Lhe é quem recebeu.'], ['com ele', 'Com ele seria companhia: "fui com ele".']], ['Mandei a foto a quem?', 'A resposta cabe em "lhe": a você, a ele, a ela.']],
+    [3, 'Em qual frase <b>eu</b> e <b>mim</b> estão nos lugares certos?', 'Ela pediu para eu ajudar, porque o caso é importante para mim.', [['Ela pediu para mim ajudar, porque o caso é importante para mim.', 'Quem ajuda? Eu. Antes da ação, use eu.'], ['Ela pediu para eu ajudar, porque o caso é importante para eu.', 'No fim não há ação: para mim.'], ['Ela pediu para mim ajudar, porque o caso é importante para eu.', 'Estão trocados.']], ['Para … ajudar: quem ajuda sou eu.', 'Importante para …: não há ação depois. Mim.']],
+    [3, 'Uma ministra ouve um discurso. Qual frase está certa?', 'Vossa Excelência está preparada para sua fala?', [['Vossa Excelência está preparado para vossa fala?', 'É uma mulher: preparada. E o certo é sua, e não vossa.'], ['Vossa Excelência estais preparada para vossa fala?', 'O verbo é o de ela: está. E o certo é sua.']], ['O verbo é o de "ela": está.', 'A qualidade acompanha a pessoa: preparada.', 'Posse: sua, e não vossa.']],
+    [3, 'Por que se escreve <b>vendê-lo</b>, e não <b>vender-o</b>?', 'Porque o verbo termina em r: a letra sai, e o "o" vira "lo"', [['Porque "lo" é a forma de "a ele"', 'A forma de "a ele" é lhe.'], ['Porque o verbo termina em som nasal', 'Som nasal pede no: venderam-no.'], ['Porque "o" só pode vir antes do verbo', 'Pode vir depois: vendeu-o.']], ['Vender + o.', 'O r cai: vendê.', 'O pronome ganha um l: vendê-lo.']]
+  ],
+  geradores: [deLista(OBL)],
+  extra(el) { PT.classificar(el, 'Eu ou mim?', ['eu', 'mim'], [['Deixe um pedaço para ___.', 1, 'Nada de ação depois: mim.'], ['Deixe um pedaço para ___ provar.', 0, 'Quem prova? Eu.'], ['Entre ___ e ela está tudo bem.', 1, 'Depois de "entre", sem ação: mim.'], ['Ele fez isso sem ___ saber.', 0, 'Quem não sabia? Eu. Há ação: saber.'], ['Ele foi embora sem ___.', 1, 'Nada de ação depois: mim.'], ['É fácil para ___ acordar cedo.', 1, 'Mude a ordem: "Acordar cedo é fácil para mim". O pronome completa "fácil".'], ['Trouxe o papel para ___ assinar.', 0, 'Quem assina? Eu.'], ['Ninguém gosta mais de café do que ___.', 0, 'Do que eu gosto: o pronome faz a ação que ficou escondida.']].map(([f, g, p]) => [f.replace('___', '<b>____</b>'), g, p])); }
+};
+
+// ================= 9. POSSESSIVO, DEMONSTRATIVO E OS DEMAIS =================
+const NP = { pos: 'Possessivo', dem: 'Demonstrativo', ind: 'Indefinido', itg: 'Interrogativo', pes: 'Pessoal' };
+const IP = { pos: 'mostra de quem é.', dem: 'aponta onde está, no espaço, no tempo ou no texto.', ind: 'fala de modo vago, sem dizer exatamente quem, o quê ou quanto.', itg: 'serve para perguntar.', pes: 'indica quem fala, com quem se fala ou de quem se fala.' };
+const TPRO = [
+  ['<b>Minha</b> avó faz pão.', 'pos', 'De quem é a avó? Minha.', 1], ['<b>Alguém</b> bateu à porta.', 'ind', 'Não se sabe quem bateu.', 1], ['<b>Quem</b> ligou ontem?', 'itg', 'É uma pergunta sobre uma pessoa.', 1], ['<b>Aquela</b> casa está à venda.', 'dem', 'Aponta uma casa que está longe.', 1], ['<b>Nossos</b> vizinhos viajaram.', 'pos', 'De quem são os vizinhos? Nossos.', 1], ['<b>Isto</b> é seu?', 'dem', 'Aponta uma coisa perto de quem fala.', 1],
+  ['<b>Ninguém</b> reclamou.', 'ind', 'Fala de pessoas de modo vago: nenhuma.', 2], ['<b>Quantos</b> pães você quer?', 'itg', 'É uma pergunta sobre quantidade.', 2], ['Guardei <b>tudo</b>.', 'ind', 'Não diz exatamente o quê.', 2], ['<b>Eles</b> moram longe.', 'pes', 'Fica no lugar das pessoas de quem se fala.', 2], ['Esse guarda-chuva é <b>teu</b>?', 'pos', 'Pergunta-se de quem é: teu, da pessoa com quem se fala.', 2], ['<b>Cada</b> aluno trouxe um livro.', 'ind', 'Fala dos alunos um a um, sem dizer quais.', 2],
+  ['Não sei <b>quem</b> pegou a chave.', 'itg', 'É uma pergunta escondida, sem ponto de interrogação: "Quem pegou a chave?"', 3], ['Ele tem <b>muitos</b> amigos.', 'ind', 'Acompanha amigos e não diz quantos são.', 3], ['Perdi o meu lápis; use o <b>seu</b>.', 'pos', 'De quem é o lápis? Seu. O nome ficou escondido.', 3], ['<b>Outras</b> pessoas virão.', 'ind', 'Não diz quais pessoas.', 3], ['Diga <b>qual</b> você prefere.', 'itg', 'É uma pergunta escondida: "Qual você prefere?"', 3], ['Naquele tempo, <b>isso</b> não existia.', 'dem', 'Retoma algo de que já se falou.', 3]
+];
+const pronome2 = {
+  id: 'pronome2', nome: 'Pronome possessivo, demonstrativo e outros',
+  texto: `<h3>Comece aqui: no balcão de achados e perdidos</h3>
+    <p>"<b>Este</b> casaco é <b>meu</b>, <b>essa</b> bolsa aí é <b>sua</b>, e <b>aquele</b> guarda-chuva lá no canto… <b>alguém</b> sabe de <b>quem</b> é?"</p>
+    <p>Em uma frase só aparecem quatro tipos de pronome. Vamos separá-los.</p>
+    <h3>1. Possessivo: de quem é</h3>
+    ${tab(['Dono', 'Pronomes'], [['eu', 'meu, minha, meus, minhas'], ['tu', 'teu, tua, teus, tuas'], ['ele, ela, você', 'seu, sua, seus, suas'], ['nós', 'nosso, nossa, nossos, nossas'], ['vós', 'vosso, vossa, vossos, vossas'], ['eles, elas, vocês', 'seu, sua, seus, suas']])}
+    <p>Ele combina com a <b>coisa</b>, e não com o dono: Pedro trouxe <b>sua mochila</b>. Mochila é feminino; por isso, sua.</p>
+    <p><b>Cuidado com "seu".</b> "O João falou com o Pedro sobre <b>seu</b> carro." Carro de quem? Para não deixar dúvida: "sobre o carro <b>do Pedro</b>" ou, se for do João, "sobre o <b>próprio</b> carro".</p>
+    <h3>2. Demonstrativo: onde está</h3>
+    <p><b>No espaço.</b> Pense em três distâncias:</p>
+    ${tab(['Pronome', 'Onde está', 'Exemplo'], [['<b>este, esta, isto</b>', 'perto de quem fala', 'Esta caneta aqui é nova.'], ['<b>esse, essa, isso</b>', 'perto de quem ouve', 'Essa caneta aí é nova?'], ['<b>aquele, aquela, aquilo</b>', 'longe dos dois', 'Aquela caneta lá é nova.']])}
+    <p>Repare no par: este <b>aqui</b>, esse <b>aí</b>, aquele <b>lá</b>.</p>
+    <p><b>No tempo.</b></p>
+    ${linhas([['<b>Esta</b> semana está corrida.', 'o tempo de agora'], ['Fui em março. <b>Nesse</b> mês choveu muito.', 'um passado próximo ou já citado'], ['<b>Naquela</b> época não havia celular.', 'um passado distante']])}
+    <p><b>No texto.</b></p>
+    ${linhas([['O problema é <b>este</b>: falta água.', 'o que ainda vou dizer'], ['Falta água. <b>Esse</b> é o problema.', 'o que já disse']])}
+    <p>Na conversa, muita gente usa "esse" para tudo. Não atrapalha a fala, mas a diferença ajuda muito na escrita.</p>
+    <h3>3. Indefinido: vago de propósito</h3>
+    <p>Fala de alguém ou de algo sem dizer exatamente quem, o quê ou quanto.</p>
+    ${tab(['Mudam de forma', 'Não mudam'], [['algum, nenhum, todo, outro, muito, pouco, certo, tanto, qualquer', 'alguém, ninguém, tudo, nada, algo, cada']])}
+    <p>O plural de <b>qualquer</b> é diferente: <b>quaisquer</b>. Muda no meio.</p>
+    <p>A ordem pode inverter o sentido:</p>
+    ${linhas([['<b>Algum</b> amigo ligou.', 'um amigo, não sei qual'], ['Amigo <b>algum</b> ligou.', 'nenhum amigo ligou']])}
+    <h3>4. Interrogativo: para perguntar</h3>
+    <p>São <b>que, quem, qual, quanto</b>. A pergunta pode vir com ponto de interrogação ou escondida:</p>
+    ${linhas([['<b>Quem</b> chegou?', 'pergunta direta'], ['Quero saber <b>quem</b> chegou.', 'pergunta escondida, sem o ponto de interrogação']])}
+    ${resumo('possessivo mostra o dono e combina com a coisa. Este aqui, esse aí, aquele lá. No texto, este anuncia e esse retoma. Indefinido é vago; interrogativo pergunta.')}`,
+  banco: [
+    [1, 'Você segura uma chave na mão e pergunta de quem é. Qual frase combina?', 'De quem é esta chave?', [['De quem é essa chave?', 'Essa é a que está perto de quem ouve.'], ['De quem é aquela chave?', 'Aquela é a que está longe dos dois.']], ['A chave está com quem fala.', 'Perto de quem fala: <mark>esta</mark>.'], 'este aqui, esse aí, aquele lá.'],
+    [1, 'Em <b>Nossa rua é calma</b>, o pronome <b>nossa</b> mostra…', 'de quem é a rua', [['onde fica a rua', 'Isso seria esta, essa, aquela rua.'], ['quantas ruas são', 'Nossa não fala em quantidade.']], ['Rua de quem? De nós.', 'Mostra posse: é um pronome possessivo.']],
+    ce(1, 'Em <b>Pedro perdeu sua carteira</b>, usa-se <b>sua</b> porque <b>carteira</b> é feminino.', true, ['O possessivo combina com a coisa, e não com o dono.', 'Pedro é homem, mas a palavra carteira é feminina: sua.']),
+    [2, 'Qual frase <b>não</b> deixa dúvida sobre de quem é o carro, que é do Léo?', 'Rui falou com Léo sobre o carro do próprio Léo.', [['Rui falou com Léo sobre seu carro.', 'Seu pode ser de Rui ou de Léo.'], ['Rui falou com Léo sobre o seu carro.', 'Pôr o "o" antes não resolve: a dúvida continua.']], ['Seu serve para ele e para você.', 'Com dois homens na frase, diga o nome.']],
+    [2, 'Complete: <b>O recado é ____: a loja fecha às cinco.</b>', 'este', [['esse', 'Esse retoma o que já foi dito. Aqui o recado ainda vem.'], ['aquele', 'Aquele aponta algo distante.']], ['O recado aparece depois dos dois-pontos.', 'O que ainda vai ser dito pede <mark>este</mark>.'], 'este anuncia; esse retoma.'],
+    [2, 'Qual é o plural de <b>qualquer</b>?', 'quaisquer', [['qualqueres', 'O plural entra no meio da palavra: qual, quais.'], ['quaisqueres', 'Só o começo muda: quais + quer.']], ['A palavra vem de qual + quer.', 'Qual vira quais: <mark>quaisquer</mark>.']],
+    ce(2, 'Em <b>Quero saber quanto custa</b>, não há pronome interrogativo, porque falta o ponto de interrogação.', false, ['A pergunta está escondida: "Quanto custa?"', 'Quanto pergunta, mesmo sem o ponto.', 'É um pronome interrogativo.']),
+    [3, 'O que quer dizer <b>Vizinho algum ajudou</b>?', 'Nenhum vizinho ajudou', [['Um vizinho ajudou, mas não sei qual', 'Isso seria "algum vizinho ajudou", com algum antes.'], ['Todos os vizinhos ajudaram', 'É o contrário.']], ['Algum veio <b>depois</b> do nome.', 'Nessa posição ele nega: nenhum.']],
+    [3, 'Estamos em junho e falamos de março. Qual frase combina?', 'Viajei em março. Nesse mês choveu muito.', [['Viajei em março. Neste mês choveu muito.', 'Neste mês seria junho, o mês de agora.'], ['Viajei em março. Nisto mês choveu muito.', 'Isto não acompanha nome: "isto mês" não se usa.']], ['Março já passou e já foi citado.', 'Para retomar: <mark>nesse</mark> mês, isto é, em + esse.']],
+    [3, 'Em <b>Certas pessoas não chegaram na hora certa</b>, as palavras <b>certas</b> e <b>certa</b> são…', 'pronome indefinido e adjetivo, nessa ordem', [['dois pronomes indefinidos', 'Hora certa é a hora exata: aí é qualidade.'], ['dois adjetivos', 'Certas pessoas são algumas, sem dizer quais: aí é vago.'], ['adjetivo e pronome indefinido, nessa ordem', 'Está trocado.']], ['Certas pessoas: algumas, sem dizer quais. Pronome indefinido.', 'Hora certa: a hora correta. Adjetivo.', 'O lugar mudou o sentido e a classe.']]
+  ],
+  geradores: [deTipo(TPRO, NP, IP, 'Que tipo de pronome é a palavra destacada?')],
+  extra(el) { PT.classificar(el, 'Este, esse ou aquele?', ['este, esta, isto', 'esse, essa, isso', 'aquele, aquela, aquilo'], [['O livro que está <b>na minha mão</b>', 0, 'Perto de quem fala: este livro.'], ['O livro que está <b>na sua mão</b>', 1, 'Perto de quem ouve: esse livro.'], ['O prédio <b>lá no fim da rua</b>', 2, 'Longe dos dois: aquele prédio.'], ['O ano em que estamos', 0, 'Tempo de agora: este ano.'], ['A época em que meus avós eram crianças', 2, 'Passado distante: aquela época.'], ['O que <b>acabei</b> de dizer', 1, 'Retoma o que já foi dito: isso.'], ['O que <b>ainda vou</b> dizer', 0, 'Anuncia o que vem: isto.'], ['A sala em que eu estou agora', 0, 'Perto de quem fala: esta sala.'], ['A camisa que você está vestindo', 1, 'Perto de quem ouve: essa camisa.']]); }
+};
+
+// ================= 10. PRONOME RELATIVO =================
+const REL = [
+  ['O ônibus ___ passou estava cheio.', 'que', [['quem', 'Quem é só para pessoas.'], ['onde', 'Onde é para lugar em que algo acontece.'], ['cujo', 'Cujo mostra posse e vem antes de um nome.']], ['Retoma "o ônibus", que é uma coisa.', '<mark>Que</mark> serve para coisas e pessoas.'], 1],
+  ['A cidade ___ nasci é pequena.', 'onde', [['quem', 'Quem é só para pessoas.'], ['cuja', 'Cuja mostra posse e vem antes de um nome.'], ['aonde', 'Nasci <b>em</b> uma cidade. Aonde é para ir <b>a</b> algum lugar.']], ['Nasci em um lugar: a cidade.', 'Lugar em que: <mark>onde</mark>.'], 1],
+  ['A moça de ___ falei é minha prima.', 'quem', [['onde', 'Onde é para lugar.'], ['cuja', 'Cuja vem antes de um nome. Aqui vem um verbo: falei.']], ['Retoma "a moça", uma pessoa.', 'Depois da preposição "de": <mark>quem</mark>.'], 1],
+  ['O bolo ___ fiz acabou rápido.', 'que', [['quem', 'Quem é só para pessoas.'], ['onde', 'Bolo não é lugar.'], ['cujo', 'Cujo mostra posse e vem antes de um nome.']], ['Retoma "o bolo".', '<mark>Que</mark> serve para coisas e pessoas.'], 1],
+  ['A gaveta ___ guardo as contas está cheia.', 'onde', [['quem', 'Quem é só para pessoas.'], ['cuja', 'Cuja mostra posse, e aqui não há dono.'], ['aonde', 'Guardo <b>em</b> algum lugar: onde.']], ['Guardo as contas em um lugar: a gaveta.', 'Lugar em que: <mark>onde</mark>.'], 1],
+  ['O menino ___ mãe é médica faltou.', 'cuja', [['que a', 'Na escrita formal, a posse se faz com cujo.'], ['cujo', 'Cujo combina com o que vem depois: mãe, feminino.'], ['cuja a', 'Depois de cujo não se põe artigo.']], ['A mãe do menino: há posse.', 'Combina com mãe: <mark>cuja</mark>, sem "a" depois.'], 2, 'cujo combina com o que vem depois e não aceita artigo.'],
+  ['O filme ___ gosto passa hoje.', 'de que', [['que', 'Quem gosta, gosta <b>de</b> algo. Falta o "de".'], ['em que', 'Quem gosta, gosta <b>de</b>, e não em.'], ['onde', 'Filme não é lugar.']], ['Eu gosto <b>de</b> um filme.', 'A preposição vai para antes do pronome: <mark>de que</mark>.'], 2],
+  ['A rua ___ você vai está fechada.', 'aonde', [['onde', 'Quem vai, vai <b>a</b> algum lugar: a + onde.'], ['cuja', 'Cuja mostra posse.'], ['quem', 'Quem é só para pessoas.']], ['Você vai <b>a</b> uma rua.', 'Movimento para um lugar: a + onde, <mark>aonde</mark>.'], 2],
+  ['As pessoas com ___ trabalho são calmas.', 'quem', [['onde', 'Onde é para lugar.'], ['cujas', 'Cujas vem antes de um nome. Aqui vem um verbo: trabalho com elas.']], ['Trabalho <b>com</b> pessoas.', 'Pessoa, depois de preposição: <mark>quem</mark>.'], 2],
+  ['A loja ___ portas são verdes fechou.', 'cujas', [['cuja', 'Combina com portas, que está no plural.'], ['que as', 'Na escrita formal, a posse se faz com cujo.'], ['cujas as', 'Depois de cujo não se põe artigo.']], ['As portas da loja: há posse.', 'Combina com portas: <mark>cujas</mark>.'], 2],
+  ['O remédio ___ preciso acabou.', 'de que', [['que', 'Quem precisa, precisa <b>de</b> algo. Falta o "de".'], ['a que', 'Quem precisa, precisa <b>de</b>, e não a.'], ['cujo', 'Cujo mostra posse e vem antes de um nome.']], ['Eu preciso <b>de</b> um remédio.', 'A preposição vai para antes: <mark>de que</mark>.'], 3],
+  ['O escritor ___ livros eu gosto vem à cidade.', 'de cujos', [['cujos', 'Eu gosto <b>dos</b> livros dele. Falta o "de".'], ['cujos os', 'Falta o "de", e não se põe artigo depois de cujo.'], ['de quem', 'Depois vem o nome livros: a posse pede cujos.']], ['Eu gosto <b>de</b> livros: fica o "de".', 'Livros do escritor: posse, no plural.', 'Junte: <mark>de cujos</mark>.'], 3],
+  ['A reunião ___ se decidiu o horário foi longa.', 'em que', [['onde', 'Reunião não é um lugar físico. Na escrita formal, use em que.'], ['aonde', 'Não há movimento para um lugar.'], ['cuja', 'Cuja mostra posse e vem antes de um nome.']], ['Reunião é um acontecimento, e não um lugar.', 'Em vez de onde, use <mark>em que</mark>, ou na qual.'], 3, 'onde é só para lugar.'],
+  ['O bairro por ___ passei mudou muito.', 'onde', [['aonde', 'Aonde já tem um "a" dentro: não aceita outra preposição antes.'], ['quem', 'Quem é só para pessoas.']], ['Passei <b>por</b> um lugar.', 'Já há uma preposição: por + <mark>onde</mark>.'], 3]
+].map(([f, ...r]) => [`O que completa a frase, na escrita formal?<br>${f.replace('___', '<b>____</b>')}`, ...r]);
+const pronome3 = {
+  id: 'pronome3', nome: 'Pronome relativo',
+  texto: `<h3>Comece aqui: duas frases que querem virar uma</h3>
+    ${linhas([['Comprei um livro. O livro é ótimo.', 'duas frases, com "livro" repetido'], ['O livro <b>que</b> comprei é ótimo.', 'uma frase só, sem repetir']])}
+    <p>O <b>que</b> fez dois trabalhos: <b>juntou</b> as frases e ficou <b>no lugar</b> de "o livro". A palavra que faz isso é o <b>pronome relativo</b>.</p>
+    <p>O nome que ele retoma vem antes e se chama <b>antecedente</b>. Aqui, o antecedente é livro.</p>
+    <h3>1. Qual usar?</h3>
+    ${tab(['Pronome', 'Retoma', 'Exemplo'], [['<b>que</b>', 'pessoa ou coisa', 'o bolo que sobrou; a moça que ligou'], ['<b>quem</b>', 'só pessoa, em geral depois de preposição', 'o amigo com quem viajei'], ['<b>onde</b>', 'só lugar', 'a casa onde moro'], ['<b>o qual, a qual</b>', 'pessoa ou coisa', 'a reunião na qual falei'], ['<b>cujo, cuja</b>', 'o dono de algo', 'a loja cujas portas são verdes'], ['<b>quanto</b>', 'depois de tudo, tanto', 'tudo quanto ele disse']])}
+    <h3>2. O teste do "o qual"</h3>
+    <p>A palavra <b>que</b> tem vários papéis. Para saber se ela é relativo, troque por <b>o qual, a qual, os quais, as quais</b>:</p>
+    ${linhas([['A carta <b>que</b> chegou é sua.', '"a carta a qual chegou": dá certo. É relativo'], ['Acho <b>que</b> vai chover.', '"acho o qual vai chover": não dá. É conjunção']])}
+    <h3>3. A preposição não pode sumir</h3>
+    <p>Desmonte a frase e veja se o verbo pede uma palavrinha:</p>
+    ${linhas([['Gosto <b>de</b> um filme.', 'gostar pede "de"'], ['O filme <b>de que</b> gosto é antigo.', 'o "de" vai para antes do pronome'], ['A pessoa <b>em quem</b> confio é você.', 'confiar pede "em"']])}
+    <p>Na conversa é comum ouvir "o filme que eu gosto". Na escrita formal, o "de" fica.</p>
+    <h3>4. Onde e aonde</h3>
+    ${linhas([['A rua <b>onde</b> moro é calma.', 'estar <b>em</b> um lugar: onde'], ['A rua <b>aonde</b> vou é longe.', 'ir <b>a</b> um lugar: a + onde']])}
+    <p>E <b>onde</b> é só para lugar. Em vez de "a reunião onde se decidiu", prefira "a reunião <b>em que</b> se decidiu".</p>
+    <h3>5. Cujo: o que mostra o dono</h3>
+    <p>"O menino caiu. A mãe do menino é médica." Juntando: "O menino <b>cuja mãe</b> é médica caiu."</p>
+    <div class="regra"><b>Três passos:</b> (1) há posse? A mãe <b>do</b> menino, sim. (2) Combine com o que vem <b>depois</b>: mãe, cuja. (3) Não ponha artigo: "cuja mãe", e nunca "cuja a mãe".</div>
+    ${resumo('o relativo junta duas frases e retoma um nome. Que: pessoa ou coisa. Quem: pessoa. Onde: lugar; aonde: ir a um lugar. Cujo: posse, sem artigo depois. Na dúvida sobre o "que", troque por "o qual". E não perca a preposição que o verbo pede.')}`,
+  banco: [
+    [1, 'Em <b>O cachorro que latiu é do vizinho</b>, a palavra <b>que</b> está no lugar de…', 'o cachorro', [['o vizinho', 'Quem latiu não foi o vizinho.'], ['latiu', 'Latiu é a ação.']], ['Desmonte: "O cachorro latiu. O cachorro é do vizinho."', 'O que evitou repetir "o cachorro".']],
+    [1, 'Como fica em uma frase só: <b>Vi uma casa. A casa é azul.</b>', 'A casa que vi é azul.', [['A casa quem vi é azul.', 'Quem é só para pessoas.'], ['A casa cuja vi é azul.', 'Cuja mostra posse e vem antes de um nome.']], ['O nome repetido é casa.', 'Que retoma coisa: "a casa que vi".']],
+    ce(1, 'O pronome relativo <b>quem</b> só pode retomar pessoas.', true, ['O amigo com quem viajei: pessoa.', 'Para coisas, use que ou o qual.']),
+    [2, 'Em qual frase o <b>que</b> é pronome relativo?', 'O suco que derramou era meu.', [['Espero que você venha.', 'Não dá para trocar por "o qual": é conjunção.'], ['Ela disse que volta logo.', 'Não dá para trocar por "o qual": é conjunção.']], ['Faça o teste: "o suco <b>o qual</b> derramou era meu".', 'Funciona: retoma suco. É relativo.'], 'cabe "o qual"? É relativo.'],
+    [2, 'Qual frase segue a escrita formal?', 'O livro de que preciso está caro.', [['O livro que preciso está caro.', 'Quem precisa, precisa de algo: falta o "de".'], ['O livro cujo preciso está caro.', 'Cujo mostra posse e vem antes de um nome.']], ['Desmonte: "Preciso <b>de</b> um livro."', 'O "de" vai para antes do pronome.']],
+    ce(2, 'Está de acordo com a escrita formal: <b>A empresa cujo o dono é jovem cresceu.</b>', false, ['Há posse: o dono da empresa.', 'Mas depois de cujo não se põe artigo.', 'O certo: "a empresa cujo dono é jovem".']),
+    [2, 'Em <b>a árvore cujas folhas caíram</b>, por que <b>cujas</b> está no feminino e no plural?', 'Porque combina com folhas', [['Porque combina com árvore', 'Árvore está no singular. Se fosse por ela, seria cuja.'], ['Porque sempre se usa assim', 'Há cujo, cuja, cujos e cujas.']], ['Cujo combina com o que vem <b>depois</b>.', 'Folhas: feminino, plural. Cujas.']],
+    [3, 'Junte em uma frase, na escrita formal: <b>Conheço um cantor. A voz do cantor é grave.</b>', 'Conheço um cantor cuja voz é grave.', [['Conheço um cantor que a voz dele é grave.', 'É comum na conversa. Na escrita formal, a posse pede cujo.'], ['Conheço um cantor cujo a voz é grave.', 'Combina com voz: cuja. E sem artigo.'], ['Conheço um cantor onde a voz é grave.', 'Onde é só para lugar.']], ['A voz <b>do</b> cantor: posse.', 'Combine com voz: cuja.', 'Sem artigo: "cuja voz".']],
+    [3, 'Qual frase usa <b>onde</b> e <b>aonde</b> do jeito recomendado?', 'Sei onde você está e aonde quer chegar.', [['Sei aonde você está e onde quer chegar.', 'Estão trocados: estar em, chegar a.'], ['Sei aonde você está e aonde quer chegar.', 'Estar não é movimento: onde.']], ['Estar <b>em</b> um lugar: onde.', 'Chegar <b>a</b> um lugar: aonde.']],
+    [3, 'Em <b>Sei que o bolo que você fez acabou</b>, qual <b>que</b> é relativo?', 'Só o segundo', [['Só o primeiro', '"Sei o qual o bolo" não funciona: esse é conjunção.'], ['Os dois', 'O primeiro não retoma nenhum nome.'], ['Nenhum', 'O segundo retoma bolo.']], ['Primeiro: "sei o qual…" não dá. Conjunção.', 'Segundo: "o bolo o qual você fez": dá. Relativo.']]
+  ],
+  geradores: [deLista(REL)],
+  extra(el) { PT.classificar(el, 'Qual pronome junta as frases?', ['que', 'quem', 'onde', 'cujo, cuja'], [['Perdi a caneta. Você me deu <b>a caneta</b>.<br>Perdi a caneta ____ você me deu.', 0, 'Retoma coisa: que.'], ['Esta é a praça. Brinquei <b>na praça</b>.<br>Esta é a praça ____ brinquei.', 2, 'Retoma lugar: onde.'], ['Falei com o homem. O carro <b>do homem</b> quebrou.<br>Falei com o homem ____ carro quebrou.', 3, 'Há posse: cujo carro.'], ['A amiga chegou. Viajo com <b>a amiga</b>.<br>A amiga com ____ viajo chegou.', 1, 'Pessoa, depois de preposição: quem.'], ['O gato sumiu. O gato <b>era cinza</b>.<br>O gato ____ sumiu era cinza.', 0, 'Retoma o gato: que.'], ['Há uma escola. As salas <b>da escola</b> são novas.<br>Há uma escola ____ salas são novas.', 3, 'Há posse: cujas salas.'], ['O tio mora longe. Escrevi para <b>o tio</b>.<br>O tio para ____ escrevi mora longe.', 1, 'Pessoa, depois de preposição: quem.'], ['O hotel era bom. Dormimos <b>no hotel</b>.<br>O hotel ____ dormimos era bom.', 2, 'Retoma lugar: onde.']]); }
+};
+
+// ================= 11. ARTIGO =================
+const PAP_A = { art: 'Artigo', pro: 'Pronome', pre: 'Preposição', num: 'Numeral' };
+const IDE_A = { art: 'vem antes de um nome e o apresenta.', pro: 'fica no lugar de um nome.', pre: 'só liga duas palavras.', num: 'conta: um, e não dois.' };
+const TART = [
+  ['Feche <b>a</b> porta.', 'art', 'Vem antes de porta e apresenta esse nome.', 1], ['Vou <b>a</b> pé.', 'pre', 'Liga vou e pé. No masculino não vira "o": "vou o pé" não existe.', 1], ['<b>Os</b> meninos dormem.', 'art', 'Vem antes de meninos e apresenta esse nome.', 1], ['A Bia chegou, mas eu não <b>a</b> vi.', 'pro', 'Está no lugar de Bia: não vi a Bia.', 1], ['Comprei <b>as</b> flores.', 'art', 'Vem antes de flores e apresenta esse nome.', 1],
+  ['Ela começou <b>a</b> rir.', 'pre', 'Liga dois verbos: começou e rir.', 2], ['O livro é bom. Eu <b>o</b> li ontem.', 'pro', 'Está no lugar de livro: li o livro.', 2], ['Só tenho <b>um</b> filho; ela tem três.', 'num', 'A frase conta filhos: um, três.', 2], ['<b>Uma</b> moça perguntou por você.', 'art', 'Uma moça qualquer, que ainda não conhecemos. Ninguém está contando.', 2, ['num']], ['Moro <b>a</b> duas quadras daqui.', 'pre', 'Liga moro e a distância. Se fosse artigo, seria "as duas quadras".', 2], ['Guardei as chaves, mas não <b>as</b> encontro.', 'pro', 'Está no lugar de chaves.', 2],
+  ['<b>O</b> cantar dos pássaros me acorda.', 'art', 'Vem antes de cantar, que virou nome.', 3], ['Entreguei o convite <b>a</b> ela.', 'pre', 'Liga entreguei e ela.', 3], ['Peça a senha e não <b>a</b> esqueça.', 'pro', 'Está no lugar de senha: não esqueça a senha.', 3], ['Bastou <b>uma</b> xícara de farinha, e não duas.', 'num', 'A frase conta: uma, e não duas.', 3], ['Estou disposto <b>a</b> ajudar.', 'pre', 'Liga disposto e ajudar.', 3]
+];
+const artigo = {
+  id: 'artigo', nome: 'Artigo',
+  texto: `<h3>Comece aqui: a história do cachorro</h3>
+    <p>"<b>Um</b> cachorro entrou na padaria. <b>O</b> cachorro pegou <b>um</b> pão e fugiu."</p>
+    <p>Na primeira vez, você ainda não conhece o cachorro: <b>um</b>. Na segunda, já sabe qual é: <b>o</b>. Essa palavrinha antes do nome é o <b>artigo</b>.</p>
+    <h3>1. São só oito</h3>
+    ${tab(['Tipo', 'Formas', 'Ideia'], [['<b>Definido</b>', 'o, a, os, as', 'você sabe qual é: "o médico me atendeu"'], ['<b>Indefinido</b>', 'um, uma, uns, umas', 'um qualquer: "um médico me atendeu"']])}
+    <p>Antes de um número, uns e umas indicam "mais ou menos": "Ele tem <b>uns</b> trinta anos."</p>
+    <h3>2. O que o artigo mostra</h3>
+    ${linhas([['<b>o</b> lápis, <b>os</b> lápis', 'se é um ou mais de um'], ['<b>o</b> dentista, <b>a</b> dentista', 'se é homem ou mulher'], ['<b>o</b> capital, <b>a</b> capital', 'qual é o sentido: dinheiro ou cidade']])}
+    <h3>3. Ele transforma em nome</h3>
+    <p>Ponha um artigo antes, e quase qualquer palavra vira substantivo:</p>
+    ${linhas([['<b>O</b> cantar dos pássaros', 'cantar era verbo'], ['<b>O</b> verde da mata', 'verde era adjetivo'], ['Levei <b>um</b> não', 'não era advérbio']])}
+    <h3>4. Um: artigo ou número?</h3>
+    ${linhas([['<b>Um</b> homem ligou.', 'um homem qualquer: artigo'], ['Só <b>um</b> homem ligou, e não dois.', 'a frase conta: numeral']])}
+    <p>O teste: se cabe "um só", ou se há outro número por perto, é numeral.</p>
+    <h3>5. "A" tem três papéis</h3>
+    ${linhas([['<b>A</b> porta abriu.', 'antes de um nome: artigo'], ['Eu <b>a</b> abri.', 'no lugar de "a porta": pronome'], ['Fui <b>a</b> pé.', 'só liga: preposição']])}
+    <p>O teste: troque por algo no plural. "<b>As</b> portas abriram", "eu <b>as</b> abri". O artigo e o pronome mudam. A preposição fica parada.</p>
+    <h3>6. O artigo grudado</h3>
+    ${tab(['Junção', 'Vira', 'Exemplo'], [['de + o, a', 'do, da', 'o dono do bar'], ['em + o, a', 'no, na', 'moro na vila'], ['a + o', 'ao', 'fui ao mercado'], ['por + o, a', 'pelo, pela', 'passei pela ponte'], ['em + um, uma', 'num, numa', 'entrei numa loja']])}
+    <p>Falta uma: <b>a + a = à</b>. É a <b>crase</b>, que tem aula própria no módulo de Sintaxe.</p>
+    <h3>7. Com ou sem artigo?</h3>
+    ${linhas([['<b>Todo</b> dia eu corro.', 'cada dia, qualquer dia'], ['<b>Todo o</b> dia choveu.', 'o dia inteiro'], ['minha casa, <b>a</b> minha casa', 'com possessivo, as duas formas valem'], ['Vossa Excelência chegou.', 'antes de Vossa Excelência não se põe artigo']])}
+    ${resumo('definido (o, a, os, as): você sabe qual. Indefinido (um, uma, uns, umas): um qualquer. O artigo vem antes do nome e transforma outras palavras em nome. "A" pode ser artigo, pronome ou preposição: ponha no plural e veja se muda.')}`,
+  banco: [
+    [1, 'Em <b>As crianças viram um gato</b>, quais são os artigos?', 'As e um', [['crianças e gato', 'Esses são os nomes que os artigos apresentam.'], ['só As', 'Um também apresenta um nome: gato.'], ['viram e um', 'Viram é verbo.']], ['As vem antes de crianças: definido.', 'Um vem antes de gato: indefinido.']],
+    [1, 'Você liga para saber de um pedido que <b>já combinou</b>. O que combina?', 'Queria saber do bolo que encomendei.', [['Queria saber de um bolo que encomendei.', 'Assim parece que ninguém sabe qual é o bolo.'], ['Queria saber de uns bolos que encomendei.', 'Uns também não diz quais são.']], ['Os dois sabem qual é o bolo.', 'Coisa conhecida: artigo definido. De + o: do bolo.']],
+    ce(1, 'Os artigos <b>um, uma, uns, umas</b> apresentam algo que ainda não se sabe qual é.', true, ['"Um homem ligou": não se sabe qual homem.', 'Por isso se chamam indefinidos.']),
+    [2, 'Em qual frase <b>um</b> é <b>numeral</b>, e não artigo?', 'Quero um pastel, e não três.', [['Um senhor pediu informação.', 'Um senhor qualquer: ninguém está contando.'], ['Era uma vez um rei.', 'Apresenta um rei que ainda não conhecemos.']], ['Há outro número na frase: três.', 'A frase conta pastéis: numeral.'], 'há contagem? É numeral.'],
+    [2, 'O que muda entre <b>todo dia</b> e <b>todo o dia</b>?', 'O primeiro é cada dia; o segundo é o dia inteiro', [['Nada: é a mesma coisa', 'O artigo muda o sentido.'], ['O primeiro é o dia inteiro; o segundo é cada dia', 'Está trocado.']], ['Sem artigo: qualquer um, cada um.', 'Com artigo: um só, por inteiro.']],
+    ce(2, 'Em <b>O andar dela é leve</b>, o artigo fez um verbo virar nome.', true, ['Andar costuma ser verbo: vou andar.', 'Com "o" antes, virou o nome do jeito de caminhar.']),
+    [2, 'A palavra <b>pelas</b>, em <b>passei pelas lojas</b>, esconde…', 'por + as', [['para + as', 'Seria "para as lojas".'], ['de + as', 'De + as: das.'], ['em + as', 'Em + as: nas.']], ['Passei por onde? Por + as lojas.', 'Por + as: <mark>pelas</mark>.']],
+    [3, 'Em <b>A vizinha pediu a chave, e eu a devolvi a ela</b>, quantos <b>a</b> são artigos?', 'Dois', [['Um', 'Há dois nomes apresentados: vizinha e chave.'], ['Três', 'Em "eu a devolvi", o "a" está no lugar de chave: é pronome.'], ['Quatro', 'Dois deles não vêm antes de nome.']], ['<b>A</b> vizinha: artigo.', '<b>a</b> chave: artigo.', 'eu <b>a</b> devolvi: no lugar de chave, pronome.', '<b>a</b> ela: liga, preposição.']],
+    [3, 'Em qual par o artigo muda o <b>sentido</b> da palavra?', 'o capital, a capital', [['o artista, a artista', 'Muda só a pessoa: homem ou mulher.'], ['o livro, os livros', 'Muda só a quantidade.'], ['a mesa, uma mesa', 'A coisa é a mesma; muda só se é conhecida ou não.']], ['O capital: dinheiro.', 'A capital: cidade.', 'O artigo mostra qual é o sentido.']],
+    [3, 'O que se entende de <b>Ela tem uns quarenta anos</b>?', 'Que ela tem mais ou menos quarenta', [['Que ela tem exatamente quarenta', 'Seria "ela tem quarenta anos".'], ['Que ela tem bem mais de quarenta', 'Uns não aumenta: só torna o número aproximado.']], ['Uns, antes de número, indica aproximação.', 'Pode ser um pouco menos ou um pouco mais.']]
+  ],
+  geradores: [deTipo(TART, PAP_A, IDE_A, 'O que a palavra destacada é nesta frase?')],
+  extra(el) { PT.classificar(el, 'O, a, os, as: artigo ou pronome?', ['Artigo: apresenta o nome', 'Pronome: fica no lugar do nome'], [['<b>O</b> café esfriou.', 0, 'Antes de café: artigo.'], ['Fiz café, mas ninguém <b>o</b> tomou.', 1, 'No lugar de café: pronome.'], ['Achei <b>as</b> chaves.', 0, 'Antes de chaves: artigo.'], ['Achei-<b>as</b> na gaveta.', 1, 'No lugar de chaves: pronome.'], ['Eu <b>a</b> conheço bem.', 1, 'No lugar do nome de alguém: pronome.'], ['<b>A</b> chuva parou.', 0, 'Antes de chuva: artigo.'], ['<b>Os</b> velhos amigos vieram.', 0, 'Há uma qualidade no meio, mas ele apresenta amigos: artigo.'], ['Vi os meninos e <b>os</b> chamei.', 1, 'No lugar de meninos: pronome.']]); }
+};
+
+// ================= 12. NUMERAL =================
+const CARD = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+const ORD = ['', 'primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono'];
+const DEZ = ['', 'décimo', 'vigésimo', 'trigésimo', 'quadragésimo', 'quinquagésimo', 'sexagésimo', 'septuagésimo', 'octogésimo', 'nonagésimo'];
+const ordinal = nv => {
+  const d = nv === 1 ? 1 : nv === 2 ? PT.rnd(2, 5) : PT.rnd(6, 9), u = PT.rnd(1, 9), viz = d === 9 ? 8 : d + 1, certa = `${DEZ[d]} ${ORD[u]}`;
+  const er = [[`${DEZ[viz]} ${ORD[u]}`, `${Cap(DEZ[viz])} é de ${viz}0.`], [`${DEZ[d]} ${CARD[u]}`, `Todas as partes viram ordinal: ${CARD[u]} vira ${ORD[u]}.`]];
+  if (u !== d) er.push([`${DEZ[u]} ${ORD[d]}`, `Os algarismos foram trocados: isso é ${u}${d}º.`]);
+  return { nv, q: `Como se lê ${b(`${d}${u}º`)}?`, certa, erradas: er, passos: [`Separe: ${d}0 e ${u}.`, `${d}0º: <b>${DEZ[d]}</b>. ${u}º: <b>${ORD[u]}</b>.`, `Junte: <mark>${certa}</mark>.`], mac: d === 1 ? undefined : 'cada parte vira ordinal.' };
+};
+const NN = { car: 'Cardinal', ord: 'Ordinal', mul: 'Multiplicativo', fra: 'Fracionário' }, INN = { car: 'conta quantos são.', ord: 'mostra a posição na fila.', mul: 'diz quantas vezes maior.', fra: 'indica uma parte de um todo.' };
+const TNUM = [
+  ['Comprei <b>cinco</b> laranjas.', 'car', 'Quantas laranjas? Cinco.', 1], ['Moro no <b>terceiro</b> andar.', 'ord', 'Mostra a posição do andar.', 1], ['Ela pagou o <b>dobro</b>.', 'mul', 'Duas vezes o valor.', 1], ['Comi <b>metade</b> da pizza.', 'fra', 'Uma de duas partes iguais.', 1], ['Faltam <b>vinte</b> minutos.', 'car', 'Quantos minutos? Vinte.', 1],
+  ['Gastei um <b>terço</b> do salário.', 'fra', 'Uma de três partes iguais.', 2], ['É a <b>décima</b> vez que ligo.', 'ord', 'Mostra a posição na sequência de ligações.', 2], ['Este ano colhemos o <b>triplo</b>.', 'mul', 'Três vezes a quantidade.', 2], ['<b>Duzentas</b> pessoas vieram.', 'car', 'Quantas pessoas? Duzentas.', 2], ['Use <b>meia</b> xícara de óleo.', 'fra', 'Metade de uma xícara.', 2],
+  ['Um <b>quarto</b> da turma faltou.', 'fra', 'Uma de quatro partes iguais da turma.', 3], ['Ele chegou em <b>quarto</b> lugar.', 'ord', 'Mostra a posição na chegada.', 3], ['Pediu um café <b>duplo</b>.', 'mul', 'Duas vezes a dose.', 3], ['O bairro tem dois <b>mil</b> moradores.', 'car', 'Quantos moradores? Dois mil.', 3], ['Recebi três <b>doze avos</b> do valor.', 'fra', 'Três de doze partes iguais.', 3]
+];
+const numeral = {
+  id: 'numeral', nome: 'Numeral',
+  texto: `<h3>Comece aqui: a receita da vizinha</h3>
+    <p>"<b>Primeiro</b>, misture <b>duas</b> xícaras de farinha e <b>meia</b> de óleo. Se vier visita, faça o <b>dobro</b>."</p>
+    <p>As palavras destacadas lidam com número, cada uma do seu jeito. São <b>numerais</b>.</p>
+    <h3>1. Os quatro jeitos</h3>
+    ${tab(['Tipo', 'Responde a', 'Exemplo'], [['<b>Cardinal</b>', 'quantos?', 'um, dois, dez, mil'], ['<b>Ordinal</b>', 'em que posição?', 'primeiro, décimo'], ['<b>Multiplicativo</b>', 'quantas vezes maior?', 'dobro, triplo, quádruplo'], ['<b>Fracionário</b>', 'que parte?', 'meio, metade, um terço']])}
+    <p>Há ainda os que nomeiam um grupo com número certo, os <b>coletivos</b>: dezena (10), dúzia (12), centena (100).</p>
+    <h3>2. Os ordinais que travam a língua</h3>
+    ${tab(['Número', 'Ordinal'], [['10º', 'décimo'], ['20º', 'vigésimo'], ['30º', 'trigésimo'], ['40º', 'quadragésimo'], ['50º', 'quinquagésimo'], ['60º', 'sexagésimo'], ['70º', 'septuagésimo'], ['80º', 'octogésimo'], ['90º', 'nonagésimo'], ['100º', 'centésimo']])}
+    <p>Para os do meio, leia <b>cada parte</b> como ordinal:</p>
+    ${linhas([['47º', 'separe: 40 e 7'], ['quadragésimo + sétimo', 'as duas partes viram ordinal'], ['quadragésimo sétimo', 'e não "quadragésimo sete"']])}
+    <h3>3. As partes: de onde vêm os "avos"</h3>
+    ${linhas([['1/2, 1/3', 'um meio, um terço: têm nome próprio'], ['1/4 a 1/10', 'um quarto, um quinto… um décimo: iguais aos ordinais'], ['1/12, 1/20', 'um doze <b>avos</b>, um vinte <b>avos</b>: número mais "avos"'], ['1/100, 1/1000', 'um centésimo, um milésimo']])}
+    <h3>4. Quem muda e quem não muda</h3>
+    ${linhas([['um, uma; dois, duas', 'mudam para o feminino'], ['duzent<b>os</b> reais, duzent<b>as</b> páginas', 'de duzentos a novecentos, também'], ['três livros, três páginas', 'os outros ficam parados'], ['a primeir<b>a</b>, os primeir<b>os</b>', 'os ordinais mudam sempre']])}
+    <h3>5. Milhão é masculino</h3>
+    <p>Milhão, bilhão e trilhão são palavras masculinas, mesmo quando se fala de algo feminino:</p>
+    ${linhas([['<b>dois</b> milhões de pessoas', 'e não "duas milhões"'], ['<b>duzentos</b> milhões de árvores', 'e não "duzentas milhões"'], ['<b>duas</b> mil pessoas', 'com mil é diferente: ele não tem gênero, e vale o de pessoas']])}
+    <p>E o plural só começa no 2: <b>1,8 milhão</b>, <b>2,1 milhões</b>. Olhe o número antes da vírgula.</p>
+    <h3>6. Meio ou meia?</h3>
+    ${linhas([['mei<b>a</b> maçã, mei<b>o</b> limão', 'metade: combina com o nome'], ['meio-dia e mei<b>a</b>', 'e meia hora: hora é feminino'], ['Ela está <b>meio</b> cansada.', '"um pouco": aqui é advérbio e não muda']])}
+    <h3>7. Reis, papas e séculos</h3>
+    <p>Em nomes de reis e papas, séculos e capítulos, escritos com algarismos romanos, leia assim quando o número vem <b>depois</b> do nome:</p>
+    ${linhas([['até 10: ordinal', 'Pedro II, "segundo"; século X, "décimo"'], ['de 11 em diante: cardinal', 'Bento XVI, "dezesseis"; século XXI, "vinte e um"']])}
+    <h3>8. Ambos</h3>
+    <p><b>Ambos</b> quer dizer "os dois": "Ana e Bia vieram; <b>ambas</b> cantaram." Por isso, "ambos os dois" repete a ideia.</p>
+    ${resumo('cardinal conta, ordinal põe em fila, multiplicativo aumenta, fracionário divide. No ordinal, cada parte vira ordinal. Milhão é masculino, e o plural começa no 2. Meia é metade; meio, "um pouco", não muda. Séculos, reis e papas: ordinal até dez.')}`,
+  banco: [
+    [1, 'Em <b>Fui o segundo a chegar e comi dois pães</b>, <b>segundo</b> e <b>dois</b> são…', 'ordinal e cardinal, nessa ordem', [['cardinal e ordinal, nessa ordem', 'Está trocado: segundo mostra posição.'], ['dois cardinais', 'Segundo não conta: mostra posição.'], ['dois ordinais', 'Dois não mostra posição: conta pães.']], ['Segundo: a posição na chegada. Ordinal.', 'Dois: quantos pães. Cardinal.']],
+    [1, 'Uma receita pede 3 ovos. Para fazer o <b>dobro</b>, quantos ovos?', '6', [['5', 'Dobro é duas vezes, e não somar dois.'], ['9', 'Nove é o triplo.'], ['4', 'Dobro é duas vezes: 3 + 3.']], ['Dobro: duas vezes.', '2 × 3 = 6.']],
+    ce(1, 'O certo é <b>duzentas gramas de presunto</b>.', false, ['Grama, quando é peso, é palavra masculina: o grama.', 'O numeral acompanha: duzent<b>os</b> gramas.'], 'duzentos combina com o nome que vem depois.'),
+    [2, 'Qual é o jeito certo?', 'dois milhões de crianças', [['duas milhões de crianças', 'Milhão é palavra masculina: dois milhões.'], ['dois milhão de crianças', 'De 2 em diante, plural: milhões.']], ['O numeral combina com milhão, e não com crianças.', 'Milhão é masculino: <mark>dois</mark> milhões.'], 'milhão é masculino; mil não tem gênero.'],
+    [2, 'São 12h30. Como se diz?', 'meio-dia e meia', [['meio-dia e meio', 'É meia <b>hora</b>, feminino.'], ['meia-dia e meia', 'Dia é masculino: meio-dia.']], ['Meio-dia: metade do dia, masculino.', 'E meia: meia hora, feminino.']],
+    ce(2, 'Lê-se <b>século XV</b> como "século décimo quinto".', false, ['Até dez, ordinal: século X, décimo.', 'De onze em diante, cardinal: século <mark>quinze</mark>.']),
+    [2, 'Como se lê a fração <b>3/12</b>?', 'três doze avos', [['três décimos segundos', 'De onze em diante usa-se o número mais "avos".'], ['três doze', 'Falta "avos".'], ['doze terços', 'Está invertido, e terço é a parte de 3.']], ['Em cima, 3: três.', 'Embaixo, 12: doze avos.', 'Junte: três doze avos.']],
+    [3, 'Qual opção está toda correta?', '1,5 milhão de doses e 2,5 milhões de doses', [['1,5 milhões de doses e 2,5 milhões de doses', 'Antes da vírgula há 1: milhão, no singular.'], ['1,5 milhão de doses e 2,5 milhão de doses', 'Antes da vírgula há 2: milhões.']], ['Olhe o número antes da vírgula.', '1: singular, milhão. 2: plural, milhões.']],
+    [3, 'Em qual frase <b>meio</b> <b>não</b> é numeral?', 'A porta ficou meio aberta.', [['Tomei meio copo de leite.', 'Metade de um copo: numeral.'], ['Andei um quilômetro e meio.', 'Mais metade de um quilômetro: numeral.']], ['Meio aberta: "um pouco aberta".', 'Não indica metade exata e não muda: é advérbio.', 'Por isso não se diz "meia aberta" com esse sentido.'], 'dá para trocar por "um pouco"? Então não muda: meio.'],
+    [3, 'Em <b>João Paulo II e Bento XVI</b>, como se leem os números?', 'segundo e dezesseis', [['dois e dezesseis', 'Até dez se lê como ordinal: segundo.'], ['segundo e décimo sexto', 'De onze em diante se lê como cardinal: dezesseis.'], ['dois e décimo sexto', 'Está trocado.']], ['II: até dez, ordinal. Segundo.', 'XVI: passou de dez, cardinal. Dezesseis.']]
+  ],
+  geradores: [ordinal, deTipo(TNUM, NN, INN, 'Que tipo de numeral é a palavra destacada?')],
+  extra(el) { PT.classificar(el, 'O que este número faz?', ['Conta', 'Põe em ordem', 'Multiplica', 'Divide'], [['<b>oito</b> cadeiras', 0, 'Quantas cadeiras? Oito.'], ['a <b>oitava</b> cadeira', 1, 'A posição da cadeira.'], ['o <b>triplo</b> do preço', 2, 'Três vezes o preço.'], ['um <b>terço</b> do preço', 3, 'Uma de três partes.'], ['<b>novecentas</b> páginas', 0, 'Quantas páginas? Novecentas.'], ['o <b>nonagésimo</b> aniversário', 1, 'A posição: o de número 90.'], ['um <b>vinte avos</b> do terreno', 3, 'Uma de vinte partes.'], ['uma vaga <b>dupla</b>', 2, 'Vale por duas.'], ['<b>meio</b> quilo', 3, 'Uma de duas partes.']]); }
+};
+
+// ================= 13. ADVÉRBIO =================
+const NA = { tem: 'Tempo', lug: 'Lugar', mod: 'Modo', int: 'Intensidade', neg: 'Negação', duv: 'Dúvida', afi: 'Afirmação' };
+const IA = { tem: 'responde a "quando?".', lug: 'responde a "onde?".', mod: 'responde a "como?".', int: 'responde a "quanto?".', neg: 'nega a ação.', duv: 'mostra que não há certeza.', afi: 'confirma o que se diz.' };
+const TADV = [
+  ['O correio passou <b>ontem</b>.', 'tem', 'Passou quando? Ontem.', 1], ['Minha irmã mora <b>longe</b>.', 'lug', 'Mora onde? Longe.', 1], ['Ele dirige <b>devagar</b>.', 'mod', 'Dirige como? Devagar.', 1], ['<b>Não</b> encontrei a chave.', 'neg', 'A palavra nega "encontrei".', 1], ['<b>Talvez</b> chova.', 'duv', 'Quem fala não tem certeza.', 1], ['Choveu <b>muito</b>.', 'int', 'Choveu quanto? Muito.', 1],
+  ['A loja abre <b>cedo</b>.', 'tem', 'Abre quando? Cedo.', 2], ['Deixe a caixa <b>aqui</b>.', 'lug', 'Deixar onde? Aqui.', 2], ['O bebê dormiu <b>bem</b>.', 'mod', 'Dormiu como? Bem.', 2], ['O café está <b>bastante</b> quente.', 'int', 'Quanto está quente? Bastante.', 2], ['<b>Possivelmente</b> haverá aula.', 'duv', 'É possível, mas não é certo.', 2], ['<b>Certamente</b> ele virá.', 'afi', 'Confirma que ele virá.', 2],
+  ['Ela respondeu <b>calmamente</b>.', 'mod', 'Respondeu como? Com calma.', 3], ['Saímos <b>às pressas</b>.', 'mod', 'Saímos como? Às pressas. São duas palavras com valor de uma.', 3], ['Viajamos <b>de manhã</b>.', 'tem', 'Viajamos quando? De manhã. Um grupo com valor de advérbio.', 3], ['O gato dormia <b>em cima da mesa</b>.', 'lug', 'Dormia onde? Em cima da mesa.', 3], ['Se <b>porventura</b> ele ligar, avise.', 'duv', 'Porventura é "por acaso": não há certeza.', 3], ['Ela é <b>tão</b> calma!', 'int', 'Quanto é calma? Tão calma.', 3]
+];
+const ADA = { adj: 'adjetivo', adv: 'advérbio', out: 'outra classe' }, PADA = { adj: 'diz como é o nome e muda com ele.', adv: 'mostra como, quando, onde ou quanto, e não muda.', out: 'nem diz como é o nome nem mostra como, quando, onde ou quanto.' };
+const FR_ADV = [
+  ['O/out carro/out rápido/adj passou/out', { 2: 'Diz como é o carro. No feminino: moto rápida.' }], ['Ela/out fala/out rápido/adv', { 2: 'Mostra como ela fala. Não vira "rápida".' }],
+  ['Ela/out acordou/out tarde/adv', { 2: 'Mostra quando ela acordou.' }], ['A/out tarde/out está/out linda/adj', { 1: 'Aqui tarde é o nome de uma parte do dia: substantivo.', 3: 'Diz como está a tarde.' }],
+  ['Elas/out estão/out muito/adv cansadas/adj', { 2: 'Aumenta "cansadas" e não muda: elas estão muito cansadas.', 3: 'Diz como elas estão.' }], ['A/out sala/out ficou/out meio/adv escura/adj', { 3: 'É "um pouco" escura. Não vira "meia".', 4: 'Diz como ficou a sala.' }],
+  ['Aqui/adv ninguém/out fala/out alto/adv', { 0: 'Mostra onde.', 3: 'Mostra como se fala.' }], ['O/out muro/out alto/adj caiu/out ontem/adv', { 2: 'Diz como é o muro.', 4: 'Mostra quando caiu.' }]
+];
+const adverbio = {
+  id: 'adverbio', nome: 'Advérbio',
+  texto: `<h3>Comece aqui: a mesma entrega, três recados</h3>
+    ${linhas([['O pacote chegou.', 'só a ação'], ['O pacote chegou <b>ontem</b>.', 'agora sei quando'], ['O pacote chegou <b>ontem</b>, <b>muito</b> <b>tarde</b>.', 'sei quando e quanto']])}
+    <p>A ação é a mesma. O que mudou foram os detalhes. A palavra que dá esses detalhes é o <b>advérbio</b>.</p>
+    <h3>1. Ele não anda só com o verbo</h3>
+    ${linhas([['Ela <b>canta bem</b>.', 'mexe com o verbo: canta como?'], ['Ela é <b>muito calma</b>.', 'mexe com o adjetivo: quanto calma?'], ['Ela canta <b>muito bem</b>.', 'mexe com outro advérbio: quanto bem?'], ['<b>Felizmente</b>, ela cantou.', 'mexe com a frase inteira: é a opinião de quem fala']])}
+    <h3>2. O que ele responde</h3>
+    ${tab(['Tipo', 'O que faz ou responde', 'Exemplos'], [['<b>Tempo</b>', 'quando?', 'hoje, ontem, cedo, tarde, agora, sempre'], ['<b>Lugar</b>', 'onde?', 'aqui, ali, perto, longe, dentro, fora'], ['<b>Modo</b>', 'como?', 'bem, mal, devagar, depressa, calmamente'], ['<b>Intensidade</b>', 'quanto?', 'muito, pouco, bastante, tão, demais'], ['<b>Negação</b>', 'nega', 'não'], ['<b>Dúvida</b>', 'não tem certeza', 'talvez, acaso, possivelmente'], ['<b>Afirmação</b>', 'confirma', 'sim, certamente, realmente']])}
+    <p><b>Onde, quando, como</b> e <b>por que</b>, em perguntas, também são advérbios, os <b>interrogativos</b>: "Quando você volta?"</p>
+    <h3>3. Ele não muda</h3>
+    <p>É o melhor jeito de reconhecer o advérbio. Troque a pessoa e veja se a palavra se mexe:</p>
+    ${linhas([['o carro rápido, a moto rápid<b>a</b>', 'mudou: adjetivo'], ['ele fala rápido, ela fala rápid<b>o</b>', 'ficou parado: advérbio']])}
+    <h3>4. Muito, meio, bastante, menos</h3>
+    <p>As mesmas palavras podem acompanhar um nome ou não. É isso que decide:</p>
+    ${tab(['Com nome', 'Sem nome (advérbio)'], [['muit<b>as</b> flores', 'flores <b>muito</b> bonitas'], ['mei<b>a</b> garrafa', 'garrafa <b>meio</b> cheia'], ['bastante<b>s</b> cadeiras', 'elas falam <b>bastante</b>']])}
+    <p>E <b>menos</b> não muda nunca: "<b>menos</b> pessoas", "<b>menos</b> água". Não se usa "menas" com esse sentido.</p>
+    <h3>5. O pedaço -mente</h3>
+    ${linhas([['calmo, calma, calma<b>mente</b>', 'feminino mais -mente'], ['feliz, feliz<b>mente</b>', 'se a palavra é uma só, basta juntar'], ['rápido, rapida<b>mente</b>', 'o acento some']])}
+    <p>Com dois seguidos, basta pôr o -mente no <b>último</b>: "Falou clara e calma<b>mente</b>."</p>
+    <h3>6. Mal ou mau?</h3>
+    ${linhas([['Dormi <b>mal</b>.', 'contrário de bem: advérbio'], ['um <b>mau</b> sinal', 'contrário de bom: adjetivo']])}
+    <h3>7. Melhor ou mais bem?</h3>
+    ${linhas([['Ela canta <b>melhor</b> que eu.', 'mais bem vira melhor'], ['É a aluna <b>mais bem</b> preparada.', 'antes de palavras como preparada, feita, escrita: mais bem']])}
+    <h3>8. Quando são duas palavras ou mais</h3>
+    <p>Um grupo pode fazer o papel do advérbio: <b>às vezes, às pressas, de repente, de propósito, à noite, em breve</b>. É a <b>locução adverbial</b>.</p>
+    ${resumo('advérbio mostra quando, onde, como, quanto, ou nega, afirma e duvida. Mexe com verbo, adjetivo, outro advérbio ou a frase toda. Não muda: ela está meio cansada, muito cansada. Menos nunca vira "menas". Mal é o contrário de bem; mau, de bom.')}`,
+  banco: [
+    [1, 'Em <b>O ônibus chegou cedo</b>, qual palavra é o advérbio?', 'cedo', [['ônibus', 'É o nome da coisa: substantivo.'], ['chegou', 'É a ação: verbo.'], ['O', 'Apresenta ônibus: artigo.']], ['Chegou quando? Cedo.', 'Mostra o tempo da ação: advérbio.']],
+    [1, 'Qual frase responde a <b>onde</b>?', 'As crianças brincam lá fora.', [['As crianças brincam agora.', 'Agora responde a quando.'], ['As crianças brincam bem.', 'Bem responde a como.'], ['As crianças brincam muito.', 'Muito responde a quanto.']], ['Brincam onde? Lá fora.', 'São advérbios de lugar.']],
+    ce(1, 'O certo é <b>Hoje veio menas gente</b>, porque gente é feminino.', false, ['Menos não muda.', 'O certo: "veio <mark>menos</mark> gente".'], 'menos é sempre menos.'),
+    [2, 'Qual frase está certa?', 'Ela ficou meio triste.', [['Ela ficou meia triste.', 'Aqui é "um pouco" triste: meio não muda.'], ['Ela ficou meios triste.', 'Meio, com sentido de "um pouco", não muda.']], ['Troque por "um pouco": "ela ficou um pouco triste".', 'Se cabe, é advérbio e fica parado: meio.']],
+    [2, 'Em qual frase <b>alto</b> é advérbio?', 'As meninas cantam alto.', [['O prédio alto foi vendido.', 'Diz como é o prédio: adjetivo. Casa alta.'], ['Meu irmão é alto.', 'Diz como é o irmão: adjetivo. Irmã alta.']], ['Meninas é feminino e plural, e alto não mudou.', 'Mostra como elas cantam: advérbio.'], 'não muda? É advérbio.'],
+    ce(2, 'Em <b>Ela é muito alta</b>, a palavra <b>muito</b> mexe com <b>alta</b>, que é adjetivo.', true, ['Quanto ela é alta? Muito.', 'O advérbio também acompanha adjetivo, e não só verbo.']),
+    [2, 'Complete: <b>Passei ____ a noite; deve ser um ____ sinal.</b>', 'mal, mau', [['mau, mal', 'Estão trocados.'], ['mal, mal', 'O contrário de "mal sinal" seria "bem sinal", que não existe: mau sinal.'], ['mau, mau', 'O contrário aqui é "passei bem": mal.']], ['Passei bem, passei <b>mal</b>.', 'Bom sinal, <b>mau</b> sinal.'], 'mal, bem; mau, bom.'],
+    [3, 'Qual frase está toda certa?', 'Havia bastantes pessoas, e elas falavam bastante.', [['Havia bastante pessoas, e elas falavam bastantes.', 'Estão trocados: com nome no plural, bastantes; com verbo, bastante.'], ['Havia bastantes pessoas, e elas falavam bastantes.', 'Com o verbo falavam, não muda: bastante.']], ['Troque por muito: "muitas pessoas", "falavam muito".', 'Onde muito muda, bastante muda também.'], 'troque por muito e veja se muda.'],
+    [3, 'Qual é o jeito recomendado de juntar <b>lentamente</b> e <b>cuidadosamente</b>?', 'Ele andou lenta e cuidadosamente.', [['Ele andou lentamente e cuidadosa.', 'O -mente fica no último, e não no primeiro.'], ['Ele andou lento e cuidadosamente.', 'O primeiro fica no feminino: lenta.']], ['Com dois seguidos, o -mente vai só no último.', 'O primeiro fica na forma feminina: lenta.']],
+    [3, 'Em <b>Infelizmente, o show acabou</b>, a palavra <b>infelizmente</b> mostra…', 'o que quem fala acha do fato', [['o modo como o show acabou', 'O show não acabou "de modo infeliz": quem lamenta é quem fala.'], ['quando o show acabou', 'Não fala de tempo.']], ['Mude de lugar: "O show, infelizmente, acabou".', 'Ela comenta a frase inteira: é uma opinião.']]
+  ],
+  geradores: [deTipo(TADV, NA, IA, 'O que a parte destacada mostra?')],
+  extra(el) { PT.frase(el, 'Adjetivo ou advérbio?', 'Toque em cada palavra. A que muda com o nome é adjetivo; a que fica parada e dá um detalhe é advérbio.', ADA, PADA, FR_ADV); }
+};
+
+// ================= 14. PREPOSIÇÃO =================
+const SEN = [
+  ['Mesa <b>de</b> madeira', 'Material', 1], ['Saí <b>com</b> meu tio', 'Companhia', 1], ['O carro <b>de</b> Paula', 'De quem é', 1], ['Falamos <b>sobre</b> futebol', 'Assunto', 1], ['Moro <b>em</b> Campinas', 'Lugar', 1],
+  ['Tremia <b>de</b> frio', 'Causa', 2], ['Estudo <b>para</b> aprender', 'Finalidade', 2], ['Cortei o pão <b>com</b> a faca', 'Instrumento', 2], ['Copo <b>de</b> vidro', 'Material', 2], ['Voltei <b>de</b> Santos', 'Origem', 2], ['Palestra <b>sobre</b> saúde', 'Assunto', 2],
+  ['Gritou <b>de</b> medo', 'Causa', 3], ['Abriu a lata <b>com</b> o abridor', 'Instrumento', 3], ['Remédio <b>para</b> dormir', 'Finalidade', 3], ['A bicicleta <b>do</b> meu primo', 'De quem é', 3], ['Veio <b>de</b> longe', 'Origem', 3], ['Livro <b>de</b> receitas', 'Assunto', 3]
+];
+const SENP = { 'Material': 'mostra do que é feito.', 'Companhia': 'mostra com quem se está.', 'De quem é': 'mostra o dono.', 'Assunto': 'mostra do que se fala.', 'Lugar': 'mostra onde.', 'Causa': 'mostra o motivo.', 'Finalidade': 'mostra para que serve.', 'Instrumento': 'mostra o que foi usado.', 'Origem': 'mostra de onde vem.' };
+const sentido = nv => {
+  const [f, s] = pick(SEN.filter(x => x[2] === nv));
+  return { nv, q: `Que ideia a palavra destacada traz?<br>${f}.`, certa: s, erradas: embaralhar(Object.keys(SENP).filter(x => x !== s && !(s === 'Origem' && x === 'Lugar'))).slice(0, 3).map(x => [x, `${x}: ${SENP[x]} Não é o caso aqui.`]), passos: ['Veja as duas partes que a preposição liga.', `<mark>${s}</mark>: ${SENP[s]}`] };
+};
+const JUNTA = [
+  ['de + o', 'do', ['da', 'no'], 1], ['em + a', 'na', ['da', 'no'], 1], ['a + os', 'aos', ['dos', 'as'], 1], ['de + ela', 'dela', ['nela', 'da'], 1], ['em + ele', 'nele', ['dele', 'no'], 1],
+  ['por + a', 'pela', ['para', 'pelo'], 2], ['em + este', 'neste', ['deste', 'nesse'], 2], ['de + aquele', 'daquele', ['naquele', 'daquela'], 2], ['em + uma', 'numa', ['duma', 'num'], 2], ['de + aqui', 'daqui', ['dali', 'daí'], 2],
+  ['de + isso', 'disso', ['nisso', 'disto'], 3], ['a + onde', 'aonde', ['donde', 'ao'], 3], ['em + aquilo', 'naquilo', ['daquilo', 'nisso'], 3], ['de + ali', 'dali', ['daqui', 'daí'], 3], ['por + os', 'pelos', ['pelas', 'pelo'], 3]
+];
+const VEM = { da: 'de + a', no: 'em + o', dos: 'de + os', as: 'só o artigo', nela: 'em + ela', dele: 'de + ele', para: 'outra preposição', pelo: 'por + o', deste: 'de + este', nesse: 'em + esse', naquele: 'em + aquele', daquela: 'de + aquela', duma: 'de + uma', num: 'em + um', dali: 'de + ali', daí: 'de + aí', nisso: 'em + isso', disto: 'de + isto', donde: 'de + onde', ao: 'a + o', daquilo: 'de + aquilo', daqui: 'de + aqui', pelas: 'por + as' };
+const junta = nv => { const [c, r, er] = pick(JUNTA.filter(x => x[3] === nv)); return { nv, q: `Qual palavra resulta de ${b(c)}?`, certa: r, erradas: er.map(x => [x, `${Cap(x)}: ${VEM[x]}.`]), passos: ['A preposição gruda na palavra seguinte.', `${c}: <mark>${r}</mark>.`] }; };
+const TROCA_P = [
+  ['Café ___ açúcar', [['com', 'o açúcar está no café.'], ['sem', 'não há açúcar.']]],
+  ['Viajei ___ meu pai', [['com', 'ele foi junto: companhia.'], ['sem', 'ele não foi.'], ['para', 'fui no lugar dele ou em favor dele: finalidade.'], ['por', 'ele foi o motivo da viagem.']]],
+  ['O livro está ___ a mesa', [['sobre', 'em cima da mesa.'], ['sob', 'embaixo da mesa. Uma letra muda tudo.']]],
+  ['Falei ___ a diretora', [['com', 'conversei com ela.'], ['sobre', 'ela foi o assunto.'], ['contra', 'critiquei a diretora.'], ['para', 'ela ouviu.'], ['perante', 'falei diante dela.']]],
+  ['Uma caixa ___ presentes', [['de', 'os presentes estão nela, ou ela é própria para isso.'], ['para', 'ela vai guardar presentes: finalidade.'], ['sem', 'está vazia de presentes.'], ['com', 'há presentes dentro.']]],
+  ['O jogo foi ___ as três horas', [['até', 'terminou às três: limite.'], ['após', 'começou depois das três.']]]
+];
+const preposicao = {
+  id: 'preposicao', nome: 'Preposição',
+  texto: `<h3>Comece aqui: o pedido no balcão</h3>
+    ${linhas([['café <b>com</b> leite', 'há leite'], ['café <b>sem</b> leite', 'não há'], ['café <b>para</b> viagem', 'o destino dele']])}
+    <p>O café é o mesmo. Uma palavrinha mudou o pedido inteiro. Ela é a <b>preposição</b>: liga duas palavras, e a segunda completa a primeira.</p>
+    <h3>1. Quais são</h3>
+    <div class="regra"><b>As de sempre:</b> a, ante, após, até, com, contra, de, desde, em, entre, para, perante, por, sem, sob, sobre, trás.</div>
+    <p>Elas não mudam: não têm feminino nem plural. São as <b>essenciais</b>.</p>
+    <p>Outras palavras, de outras classes, às vezes fazem esse trabalho: <b>durante</b> a aula, <b>exceto</b> domingo, <b>segundo</b> o jornal. São as <b>acidentais</b>.</p>
+    <h3>2. A mesma preposição, várias ideias</h3>
+    <p>Sozinha, <b>de</b> diz pouco. O sentido nasce do encontro das palavras:</p>
+    ${tab(['Exemplo', 'Ideia'], [['mesa <b>de</b> madeira', 'do que é feita'], ['carro <b>de</b> Paula', 'de quem é'], ['voltei <b>de</b> Santos', 'origem'], ['tremia <b>de</b> frio', 'causa'], ['saí <b>com</b> meu tio', 'companhia'], ['cortei <b>com</b> a faca', 'instrumento'], ['estudo <b>para</b> aprender', 'finalidade'], ['falei <b>sobre</b> futebol', 'assunto']])}
+    <h3>3. Sob ou sobre?</h3>
+    ${linhas([['O gato está <b>sobre</b> a cama.', 'em cima'], ['O gato está <b>sob</b> a cama.', 'embaixo. Lembre de <b>sub</b>solo']])}
+    <h3>4. Quando ela gruda</h3>
+    ${tab(['Preposição', 'Gruda em', 'Vira'], [['a', 'o, os, onde', 'ao, aos, aonde'], ['de', 'o, ela, este, aquilo, aqui', 'do, dela, deste, daquilo, daqui'], ['em', 'a, ele, esse, um', 'na, nele, nesse, num'], ['por', 'o, a, os, as', 'pelo, pela, pelos, pelas']])}
+    <p>Se nenhum som se perde (a + o = ao), é <b>combinação</b>. Se algo muda (de + o = do), é <b>contração</b>.</p>
+    <h3>5. Quando ela não gruda</h3>
+    ${linhas([['A mochila <b>dele</b> sumiu.', 'normal: de + ele'], ['Chegou a hora <b>de ele</b> sair.', 'quem vai sair? Ele. Na escrita formal, fica separado']])}
+    <p>A regra: se a palavra depois do "de" é <b>quem faz a ação seguinte</b>, não grude. "Antes <b>de o</b> sol nascer": quem nasce é o sol.</p>
+    <h3>6. Quando são várias palavras</h3>
+    <p>Um grupo pode fazer o papel de preposição: <b>perto de, ao lado de, por causa de, em vez de, apesar de</b>. É a <b>locução prepositiva</b>. Quase sempre termina em preposição.</p>
+    <h3>7. Dois pares que enganam</h3>
+    ${tab(['Expressão', 'Sentido', 'Exemplo'], [['<b>ao encontro de</b>', 'a favor, na mesma direção', 'Sua ideia vem ao encontro da minha: concordamos.'], ['<b>de encontro a</b>', 'contra, choque', 'O carro foi de encontro ao muro.'], ['<b>em vez de</b>', 'no lugar de', 'Tomei chá em vez de café.'], ['<b>ao invés de</b>', 'ao contrário de', 'Ao invés de subir, desceu.']])}
+    ${resumo('preposição liga, e a segunda palavra completa a primeira. Não muda, mas gruda: do, na, ao, pelo. O sentido vem do conjunto. Sobre: em cima; sob: embaixo. Não grude quando a palavra seguinte faz a ação: "hora de ele sair".')}`,
+  banco: [
+    [1, 'Em <b>bolo de cenoura</b>, qual palavra liga as outras duas?', 'de', [['bolo', 'É um nome: substantivo.'], ['cenoura', 'É um nome: substantivo.']], ['Bolo de quê? De cenoura.', 'O "de" liga, e cenoura completa bolo: preposição.']],
+    [1, 'Qual frase diz que a chave está <b>embaixo</b> do tapete?', 'A chave está sob o tapete.', [['A chave está sobre o tapete.', 'Sobre é em cima.'], ['A chave está ante o tapete.', 'Ante é diante de, na frente.']], ['Sob: embaixo, como em subsolo.', 'Sobre: em cima.'], 'sob, subsolo: embaixo.'],
+    ce(1, 'Em <b>nas ruas</b>, a palavra <b>nas</b> é a junção de <b>em</b> e <b>as</b>.', true, ['Em + as = nas.', 'Uma preposição grudada em um artigo.']),
+    [2, 'Em qual frase o <b>com</b> indica <b>instrumento</b>?', 'Pintei a parede com o rolo.', [['Fui à feira com minha avó.', 'Ela foi junto: companhia.'], ['Ele dormiu com o irmão.', 'O irmão estava junto: companhia.']], ['Usei o quê para pintar? O rolo.', 'O que foi usado: instrumento.']],
+    [2, 'Na escrita formal, como fica?', 'Saímos antes de o filme acabar.', [['Saímos antes do filme acabar.', 'Quem acaba é o filme: na escrita formal, o "de" fica separado.'], ['Saímos antes de filme acabar.', 'Faltou o artigo: o filme.']], ['Depois do "de", quem faz a ação de acabar? O filme.', 'Então não grude: <mark>de o</mark> filme.'], 'faz a ação depois? Não grude.'],
+    ce(2, 'Em <b>A casa dela é grande</b>, o certo seria separar: <b>de ela</b>.', false, ['Ela não faz nenhuma ação depois: só mostra de quem é a casa.', 'Então gruda: dela.']),
+    [2, 'Qual é a diferença entre <b>Falei com Ana</b> e <b>Falei sobre Ana</b>?', 'Na primeira, ela ouviu; na segunda, foi o assunto', [['Nenhuma', 'A preposição muda o sentido.'], ['Na primeira, ela foi o assunto; na segunda, ouviu', 'Está trocado.']], ['Com: ela participou da conversa.', 'Sobre: falou-se dela.']],
+    [3, '"Sua proposta vai <b>de encontro</b> à nossa." O que isso quer dizer?', 'Que as propostas são contrárias', [['Que as propostas combinam', 'Isso seria "ao encontro da nossa".'], ['Que as propostas são iguais', 'Isso não é dito. De encontro indica choque.']], ['De encontro a: choque, oposição.', 'Ao encontro de: acordo.'], 'de encontro a, contra; ao encontro de, a favor.'],
+    [3, 'Em qual opção o <b>de</b> traz a mesma ideia de <b>chorou de alegria</b>?', 'pulava de dor', [['anel de prata', 'Mostra do que é feito.'], ['chegou de Minas', 'Mostra a origem.'], ['casa de Júlia', 'Mostra de quem é.']], ['Chorou por quê? De alegria: causa.', 'Pulava por quê? De dor: causa.']],
+    [3, 'Qual frase está certa?', 'Em vez de pão, comprei bolo.', [['Ao invés de pão, comprei bolo.', 'Pão e bolo não são contrários. Aqui a ideia é "no lugar de": em vez de.'], ['Em vez pão, comprei bolo.', 'Falta o "de".']], ['No lugar de pão: <mark>em vez de</mark>.', 'Ao invés de é só para contrários: "ao invés de subir, desceu".']]
+  ],
+  geradores: [sentido, junta],
+  extra(el) { PT.troca(el, 'Troque a palavrinha', 'Toque em cada preposição e veja o sentido mudar.', TROCA_P); }
+};
+
+// ================= 15. CONJUNÇÃO =================
+const LIGA = [
+  ['Estudei bastante, ___ ainda tenho dúvidas.', 'mas', [['portanto', 'Portanto conclui. Aqui a segunda parte contraria a primeira.'], ['porque', 'As dúvidas são o que sobrou, e não o motivo de estudar.'], ['ou', 'Ou dá uma escolha.']], ['Quem estuda bastante devia ter menos dúvidas.', 'A segunda parte vai contra o esperado: <mark>mas</mark>.'], 1],
+  ['Está chovendo, ___ leve o guarda-chuva.', 'portanto', [['mas', 'Mas mostra contraste. Aqui uma coisa leva à outra.'], ['embora', 'Embora mostra algo que não impede a outra ação.'], ['ou', 'Ou dá uma escolha.']], ['Chove. Conclusão: leve o guarda-chuva.', '<mark>Portanto</mark> conclui.'], 1],
+  ['Você prefere suco ___ água?', 'ou', [['mas', 'Mas mostra contraste.'], ['logo', 'Logo conclui.'], ['porque', 'Porque mostra motivo.']], ['É uma escolha.', '<mark>Ou</mark> dá uma opção ou outra.'], 1],
+  ['Lavei a louça ___ varri o chão.', 'e', [['embora', 'Embora mostra algo que não impede a outra ação, e pediria "varresse".'], ['ou', 'Lavei e varri: as duas coisas aconteceram.'], ['se', 'Se mostra condição.']], ['Uma ação somada à outra.', '<mark>E</mark> soma.'], 1],
+  ['Faltei à aula ___ estava com febre.', 'porque', [['mas', 'Mas mostra contraste. A febre foi o motivo.'], ['portanto', 'Está ao contrário: a febre veio antes e foi o motivo.'], ['embora', 'Embora pediria "estivesse" e mostraria algo que não impediu.']], ['Por que faltei? Por causa da febre.', '<mark>Porque</mark> mostra o motivo.'], 1],
+  ['___ estivesse cansado, ele ajudou.', 'Embora', [['Porque', 'O cansaço não foi o motivo de ajudar.'], ['Portanto', 'Portanto conclui algo já dito.'], ['Para que', 'Para que mostra finalidade.']], ['O cansaço podia impedir a ajuda, mas não impediu.', 'Essa ideia é a de <mark>embora</mark>.'], 2],
+  ['___ chover, a festa será no salão.', 'Se', [['Embora', 'Embora mostra algo que não impede a ação.'], ['Mas', 'Mas não abre essa ideia de condição.'], ['Portanto', 'Portanto conclui algo já dito.']], ['A festa no salão depende da chuva.', 'Condição: <mark>se</mark>.'], 2],
+  ['Falou baixo ___ o bebê não acordasse.', 'para que', [['porque', 'Porque mostraria o motivo, com outro verbo: "porque o bebê dormia".'], ['quando', 'Quando mostra tempo.'], ['portanto', 'Portanto conclui.']], ['Com que objetivo falou baixo?', 'Finalidade: <mark>para que</mark>.'], 2],
+  ['___ o sinal tocou, todos saíram.', 'Assim que', [['Embora', 'Embora pediria "tocasse" e mostraria algo que não impediu.'], ['Para que', 'O sinal não tem saída como objetivo aqui.'], ['A menos que', 'Isso daria uma condição.']], ['Saíram quando? Logo que o sinal tocou.', 'Tempo: <mark>assim que</mark>.'], 2],
+  ['Não comeu ___ bebeu nada.', 'nem', [['mas', 'Mas mostra contraste. Aqui as duas partes negam.'], ['ou', 'As duas coisas foram negadas: não é escolha.'], ['e nem', 'Nem já quer dizer "e não": o "e" sobra.']], ['Não comeu e não bebeu.', '"E não" cabe em uma palavra: <mark>nem</mark>.'], 2, 'nem = e não.'],
+  ['___ os dias passavam, ele melhorava.', 'À medida que', [['À medida em que', 'Essa mistura não se usa. O certo é "à medida que".'], ['Na medida que', 'Essa mistura não se usa.'], ['Embora', 'Embora pediria "passassem" e mostraria oposição.']], ['As duas coisas andam juntas, aos poucos.', 'Proporção: <mark>à medida que</mark>.'], 3],
+  ['Gritou ___ ficou rouco.', 'tanto que', [['para que', 'Ficar rouco não era o objetivo.'], ['embora', 'Embora mostra algo que não impediu.'], ['caso', 'Caso mostra condição.']], ['Ficar rouco foi o resultado de gritar muito.', 'Consequência: <mark>tanto que</mark>.'], 3],
+  ['Irei à festa, ___ você também vá.', 'desde que', [['embora', 'A sua ida não é um obstáculo: é uma condição.'], ['porque', 'Porque pediria "vai": "porque você também vai".'], ['portanto', 'Portanto conclui.']], ['Só irei com uma condição: que você vá.', '<mark>Desde que</mark>, com esse sentido, equivale a "contanto que".'], 3],
+  ['Fiz o bolo ___ a receita mandava.', 'conforme', [['embora', 'Não há obstáculo aqui.'], ['para que', 'Não é um objetivo.'], ['a menos que', 'Não é uma condição.']], ['Fiz do jeito que a receita mandava.', 'De acordo com: <mark>conforme</mark>.'], 3],
+  ['O time jogou bem; perdeu, ___, nos pênaltis.', 'porém', [['portanto', 'Jogar bem não leva a perder: não é conclusão.'], ['ou', 'Não é uma escolha.'], ['por isso', 'Jogar bem não é a causa de perder.']], ['Jogou bem, e o resultado foi o contrário do esperado.', 'Contraste: <mark>porém</mark>, que também pode vir no meio da frase.'], 3]
+].map(([f, ...r]) => [`O que completa a frase?<br>${f.replace('___', '<b>____</b>')}`, ...r]);
+const NC = { som: 'Soma', con: 'Contraste', esc: 'Escolha', ccl: 'Conclusão', cau: 'Motivo', cnd: 'Condição', tem: 'Tempo', fin: 'Finalidade', cmp: 'Comparação' };
+const IC = { som: 'junta uma coisa a outra.', con: 'a segunda parte vai contra o esperado.', esc: 'uma coisa ou outra.', ccl: 'a segunda parte é a conclusão.', cau: 'mostra por que algo acontece.', cnd: 'uma coisa depende da outra.', tem: 'mostra quando acontece.', fin: 'mostra o objetivo.', cmp: 'põe duas coisas lado a lado para comparar.' };
+const TCON = [
+  ['Abri a janela <b>e</b> respirei.', 'som', 'Duas ações somadas.', 1], ['Gosto de praia, <b>mas</b> não sei nadar.', 'con', 'Não se esperava isso de quem gosta de praia.', 1], ['Vá agora <b>ou</b> espere a chuva passar.', 'esc', 'São duas opções.', 1], ['Acabou a luz; <b>portanto</b>, vamos dormir.', 'ccl', 'Sem luz, a conclusão é dormir.', 1, ['cau']], ['<b>Quando</b> cheguei, a sopa estava pronta.', 'tem', 'Mostra o momento.', 1, ['cnd']],
+  ['<b>Se</b> der tempo, passo aí.', 'cnd', 'Passar aí depende do tempo.', 2, ['tem']], ['Acendi a luz <b>para que</b> todos vissem.', 'fin', 'O objetivo era que todos vissem.', 2, ['cau']], ['Ela correu <b>porque</b> estava atrasada.', 'cau', 'O atraso foi o motivo.', 2], ['A casa é pequena; <b>porém</b>, é confortável.', 'con', 'A segunda parte vai contra o esperado.', 2], ['Ele dorme mais <b>do que</b> trabalha.', 'cmp', 'Compara dormir e trabalhar.', 2],
+  ['<b>Como</b> chovia, ficamos em casa.', 'cau', 'Equivale a "porque chovia". Vem no começo da frase.', 3, ['tem']], ['Ela canta <b>como</b> um passarinho.', 'cmp', 'Compara o canto dela ao de um passarinho.', 3], ['<b>Caso</b> precise, me ligue.', 'cnd', 'Equivale a "se precisar".', 3, ['tem']], ['<b>Logo que</b> amanheceu, partimos.', 'tem', 'Equivale a "assim que". Não confunda com "logo", que conclui.', 3], ['Não só lavou, <b>mas também</b> passou a roupa.', 'som', 'As duas ações se somam. O "mas" sozinho é que contrasta.', 3]
+];
+const TROCA_C = [
+  ['Ela estudou ___ passou na prova.', [['e', 'soma: uma coisa e depois a outra.'], ['por isso', 'conclusão: passar foi o resultado.'], ['até que', 'tempo: estudou até conseguir.']]],
+  ['Ele é rico, ___ vive com pouco.', [['mas', 'contraste: não se esperava isso.'], ['e', 'soma os dois fatos, sem destacar o contraste.'], ['porque', 'motivo: enriqueceu justamente por gastar pouco.']]],
+  ['Vou sair ___ a chuva parar.', [['quando', 'tempo: no momento em que parar.'], ['se', 'condição: só saio se isso acontecer.'], ['assim que', 'tempo: logo depois que parar.']]],
+  ['Fico em casa ___ você vai ao mercado.', [['enquanto', 'as duas coisas ao mesmo tempo.'], ['porque', 'motivo: fico já que você vai.'], ['e', 'soma: cada um faz uma coisa.'], ['mas', 'contraste entre o que cada um faz.']]],
+  ['Fale devagar ___ eu entenda.', [['para que', 'finalidade: o objetivo é eu entender.'], ['até que', 'tempo: continue assim até eu entender.'], ['mesmo que', 'algo que não impede: fale devagar ainda que eu já entenda.']]]
+];
+const conjuncao = {
+  id: 'conjuncao', nome: 'Conjunção',
+  texto: `<h3>Comece aqui: o mesmo jogo, três torcedores</h3>
+    ${linhas([['O time jogou bem <b>e</b> perdeu.', 'só conta os dois fatos'], ['O time jogou bem, <b>mas</b> perdeu.', 'lamenta: não era o esperado'], ['O time perdeu <b>embora</b> tenha jogado bem.', 'jogar bem não bastou']])}
+    <p>Os fatos são os mesmos. O que muda é a <b>ligação</b> entre eles. A palavra que liga frases, ou partes iguais de uma frase, é a <b>conjunção</b>. Ela não muda de forma.</p>
+    <h3>1. Preposição ou conjunção?</h3>
+    ${linhas([['pão <b>com</b> manteiga', 'manteiga completa pão: preposição'], ['pão <b>e</b> manteiga', 'dois itens iguais, lado a lado: conjunção'], ['Saí <b>porque</b> choveu.', 'liga duas ações: conjunção']])}
+    <h3>2. As que põem lado a lado</h3>
+    <p>São as <b>coordenativas</b>. Cada parte se sustenta sozinha:</p>
+    ${tab(['Ideia', 'Conjunções', 'Nome técnico'], [['<b>soma</b>', 'e, nem, mas também', 'aditiva'], ['<b>contraste</b>', 'mas, porém, contudo, todavia, entretanto', 'adversativa'], ['<b>escolha</b>', 'ou, ora… ora, quer… quer', 'alternativa'], ['<b>conclusão</b>', 'logo, portanto, por isso', 'conclusiva'], ['<b>explicação</b>', 'porque, pois, que', 'explicativa']])}
+    <h3>3. As que encaixam uma parte na outra</h3>
+    <p>São as <b>subordinativas</b>. Uma parte depende da outra:</p>
+    ${tab(['Ideia', 'Conjunções', 'Nome técnico'], [['<b>causa</b>', 'porque, como, já que, visto que', 'causal'], ['<b>condição</b>', 'se, caso, desde que', 'condicional'], ['<b>algo que não impede</b>', 'embora, ainda que, mesmo que', 'concessiva'], ['<b>tempo</b>', 'quando, assim que, logo que, antes que', 'temporal'], ['<b>finalidade</b>', 'para que, a fim de que', 'final'], ['<b>comparação</b>', 'como, do que, assim como', 'comparativa'], ['<b>de acordo com</b>', 'conforme, segundo, como', 'conformativa'], ['<b>proporção</b>', 'à medida que, quanto mais', 'proporcional'], ['<b>consequência</b>', 'tão… que, tanto que', 'consecutiva']])}
+    <p>Há ainda <b>que</b> e <b>se</b> quando só fazem o encaixe, sem ideia própria: "Acho <b>que</b> vai chover", "Não sei <b>se</b> ele vem". São as <b>integrantes</b>.</p>
+    <p>Não decore a tabela. Pergunte: <b>o que a segunda parte faz com a primeira?</b> Soma, contraria, explica, dá condição?</p>
+    <h3>4. A mesma palavra, ideias diferentes</h3>
+    ${linhas([['<b>Como</b> chovia, fiquei.', 'porque chovia: causa'], ['Canta <b>como</b> a mãe.', 'comparação'], ['Fiz <b>como</b> você pediu.', 'do jeito que: de acordo com'], ['<b>Desde que</b> você ajude, eu faço.', 'condição'], ['<b>Desde que</b> ela chegou, ele sorri.', 'tempo']])}
+    <h3>5. "Mas" e "embora"</h3>
+    <p>As duas mostram contraste, mas o verbo muda:</p>
+    ${linhas([['Estava frio, <b>mas</b> saí.', 'estava'], ['<b>Embora estivesse</b> frio, saí.', 'estivesse']])}
+    <h3>6. Quatro cuidados</h3>
+    ${linhas([['<b>mas</b> ou <b>mais</b>', 'mas contrasta; mais é o contrário de menos'], ['não comeu <b>nem</b> bebeu', 'nem já é "e não": depois de outra negação, dispense o "e"'], ['<b>à medida que</b>', 'aos poucos, junto. "À medida em que" não se usa'], ['<b>na medida em que</b>', 'porque, já que: é outra expressão']])}
+    <p>E <b>posto que</b>, na escrita formal, quer dizer "embora", e não "porque": "Cheguei cedo, posto que houvesse trânsito."</p>
+    ${resumo('conjunção liga frases ou partes iguais e mostra a relação entre elas: soma, contraste, escolha, conclusão, causa, condição, tempo, finalidade. A mesma palavra pode ter ideias diferentes: leia a frase. Mas contrasta; mais soma. Nem é "e não".')}`,
+  banco: [
+    [1, 'Em <b>Queria viajar, mas estou sem dinheiro</b>, o <b>mas</b> mostra…', 'contraste', [['soma', 'A soma seria com "e".'], ['escolha', 'A escolha seria com "ou".'], ['motivo', 'O motivo seria com "porque".']], ['A vontade é uma; a situação é o contrário.', 'Mas contrasta.']],
+    [1, 'Qual palavra completa? <b>Não fui trabalhar ____ era feriado.</b>', 'porque', [['mas', 'O feriado não contraria: é o motivo.'], ['ou', 'Não há escolha.'], ['embora', 'Embora mostra algo que não impediu.']], ['Por que não fui? Porque era feriado.', 'Motivo: porque.']],
+    ce(1, 'Em <b>arroz e feijão</b>, a palavra <b>e</b> é uma conjunção.', true, ['Liga dois itens iguais, lado a lado.', 'Nenhum completa o outro: não é preposição.']),
+    [2, 'Qual frase usa <b>mas</b> e <b>mais</b> do jeito certo?', 'Quero mais café, mas sem açúcar.', [['Quero mas café, mais sem açúcar.', 'Estão trocados.'], ['Quero mais café, mais sem açúcar.', 'A segunda parte contrasta: mas.']], ['Mais café: contrário de menos café.', 'Mas sem açúcar: contraste. Cabe "porém".'], 'cabe "porém"? É mas. Cabe "menos"? É mais.'],
+    [2, 'Qual frase tem o mesmo sentido de <b>Estava cansada, mas foi à aula</b>?', 'Embora estivesse cansada, foi à aula.', [['Porque estava cansada, foi à aula.', 'O cansaço não foi o motivo de ir.'], ['Se estivesse cansada, iria à aula.', 'Isso é uma condição, e não um fato.'], ['Estava cansada, portanto foi à aula.', 'Ir à aula não é conclusão do cansaço.']], ['O cansaço podia impedir, mas não impediu.', 'Embora mostra isso. O verbo muda: estivesse.']],
+    ce(2, 'Em <b>Como não havia pão, comi biscoito</b>, o <b>como</b> mostra comparação.', false, ['Troque: "<b>porque</b> não havia pão, comi biscoito".', 'Mostra a causa.', 'Comparação seria: "come como um passarinho".']),
+    [2, 'Em <b>Saia agora, ou perderá o trem</b>, o que acontece se trocarmos <b>ou</b> por <b>e</b>?', 'O sentido vira o contrário', [['Nada muda', '"Saia agora e perderá o trem": sair passa a causar a perda.'], ['A frase fica só mais formal', 'Muda o sentido, e não o tom.']], ['Com ou: se não sair, perde.', 'Com e: se sair, perde.', 'A conjunção decide a relação.']],
+    [3, 'Em qual frase <b>desde que</b> mostra <b>condição</b>?', 'Pode sair, desde que volte cedo.', [['Moro aqui desde que nasci.', 'Mostra a partir de quando: tempo.'], ['Desde que se mudou, não ligou mais.', 'Mostra a partir de quando: tempo.']], ['Troque por "contanto que": "pode sair, contanto que volte cedo".', 'Funciona: é condição.', 'Nas outras cabe "a partir do momento em que".']],
+    [3, 'Qual é o jeito certo?', 'À medida que estudo, entendo melhor.', [['À medida em que estudo, entendo melhor.', 'Essa forma mistura duas expressões.'], ['Na medida que estudo, entendo melhor.', 'Essa forma mistura duas expressões.']], ['As duas coisas crescem juntas: à medida que.', 'Na medida em que existe, mas quer dizer "já que".']],
+    [3, 'Em <b>Sei que você vem</b> e <b>O livro que você trouxe é bom</b>, os dois <b>que</b> são…', 'conjunção e pronome relativo, nessa ordem', [['duas conjunções', 'O segundo retoma livro: "o livro o qual você trouxe".'], ['dois pronomes relativos', 'O primeiro não retoma nenhum nome.'], ['pronome relativo e conjunção, nessa ordem', 'Está trocado.']], ['Faça o teste do "o qual".', 'Primeiro: não cabe. Só encaixa a frase: conjunção.', 'Segundo: cabe. Pronome relativo.']]
+  ],
+  geradores: [deLista(LIGA), deTipo(TCON, NC, IC, 'Que ideia a palavra destacada mostra?')],
+  extra(el) { PT.troca(el, 'Troque a ligação', 'Os fatos são os mesmos. Toque em cada palavra e veja a relação mudar.', TROCA_C); }
+};
+
+const TODOS = [partes, derivacao, composicao, classes, subst1, subst2, adjetivo, pronome1, pronome2, pronome3, artigo, numeral, adverbio, preposicao, conjuncao];
 // pedaços como -eiro e in- não podem quebrar no hífen no fim da linha
 TODOS.forEach(t => { t.texto = t.texto.replace(/(^|[\s>(])(-[a-zçãêéíó]+)/g, '$1<span class="nb">$2</span>').replace(/([a-zãêéíó]+-)(?=[<,.; ])/g, '<span class="nb">$1</span>'); });
 // ================= FONTES (nomes no rodapé; endereços no README) =================
-const VOLP = 'VOLP, Academia Brasileira de Letras', ETEC = 'Rede e-Tec Brasil, Português Instrumental, aula 8', UFS = 'Universidade Federal de Sergipe, Colégio de Aplicação, roteiro de classes de palavras', ALESP = 'Manual da Assembleia Legislativa do Estado de São Paulo', TRF3 = 'Tribunal Regional Federal da 3ª Região, Conexão Emag', UFMG = 'Universidade Federal de Minas Gerais, Faculdade de Letras';
-const FONTES = { partes: [ETEC], derivacao: [ETEC, UFMG, VOLP], composicao: [ETEC, VOLP], classes: [UFS], subst1: [UFS, VOLP], subst2: [ALESP, VOLP], adjetivo: [ALESP, TRF3, VOLP] };
+const VOLP = 'VOLP, Academia Brasileira de Letras', ETEC = 'Rede e-Tec Brasil, Português Instrumental, aula 8', UFS = 'Universidade Federal de Sergipe, Colégio de Aplicação, roteiro de classes de palavras', ALESP = 'Manual da Assembleia Legislativa do Estado de São Paulo', TRF3 = 'Tribunal Regional Federal da 3ª Região, Conexão Emag', UFMG = 'Universidade Federal de Minas Gerais, Faculdade de Letras',
+  CNJ = 'Conselho Nacional de Justiça, livreto de língua portuguesa', SENADO = 'Manual de Comunicação do Senado Federal', PRES = 'Manual de Redação da Presidência da República', DEC = 'Decreto 9.758/2019', TJSC = 'Tribunal de Justiça de Santa Catarina, Dicas de português';
+const FONTES = { partes: [ETEC], derivacao: [ETEC, UFMG, VOLP], composicao: [ETEC, VOLP], classes: [UFS], subst1: [UFS, VOLP], subst2: [ALESP, VOLP], adjetivo: [ALESP, TRF3, VOLP],
+  pronome1: [UFS, TRF3, PRES, DEC], pronome2: [UFS, SENADO, TRF3], pronome3: [UFS, TRF3, SENADO, TJSC], artigo: [UFS, CNJ, TRF3], numeral: [UFS, CNJ, VOLP], adverbio: [UFS, CNJ, TRF3], preposicao: [UFS, CNJ, SENADO, TRF3], conjuncao: [UFS, CNJ, TRF3] };
 const comFontes = t => { if (FONTES[t.id]) t.fontes = FONTES[t.id]; return t; };
 PT.modulo({ n: 2, nome: 'Morfologia', topicos: TODOS.map(comFontes) });
 }

@@ -26,5 +26,13 @@ const ENDERECOS = {
   classes: 'classes-de-palavras',
   subst1: 'tipos-de-substantivo',
   subst2: 'substantivo-genero-plural-e-grau',
-  adjetivo: 'adjetivo'
+  adjetivo: 'adjetivo',
+  pronome1: 'pronome-pessoal-e-de-tratamento',
+  pronome2: 'pronome-possessivo-demonstrativo-e-outros',
+  pronome3: 'pronome-relativo',
+  artigo: 'artigo',
+  numeral: 'numeral',
+  adverbio: 'adverbio',
+  preposicao: 'preposicao',
+  conjuncao: 'conjuncao'
 };

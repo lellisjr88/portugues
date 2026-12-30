@@ -17,8 +17,8 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 | Módulo | Situação |
 |---|---|
 | 1. Fonologia (19 assuntos: letra e som, vogais, encontros, sílabas, ortografia, homônimos, porquês, acentuação e hífen) | ✅ |
-| 2. Morfologia, parte 1 de 3 (7 assuntos: partes da palavra, prefixo e sufixo, união de palavras, dez classes, substantivo e adjetivo) | ✅ |
-| 2. Morfologia, partes 2 e 3 (pronome, artigo, numeral, advérbio, preposição, conjunção, verbo e interjeição) | em breve |
+| 2. Morfologia, partes 1 e 2 de 3 (15 assuntos: partes da palavra, prefixo e sufixo, união de palavras, dez classes, substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição e conjunção) | ✅ |
+| 2. Morfologia, parte 3 (verbo e interjeição) | em breve |
 | 3. Sintaxe | em breve |
 | 4. Semântica | em breve |
 | 5. Estilística | em breve |
@@ -29,7 +29,7 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 | `index.html` | Página única |
 | `css/app.css` | Visual, com modo claro e escuro |
 | `js/motor.js` | Motor de exercícios, progresso, erros, desafio e diagnóstico (objeto `PT`) |
-| `js/recursos.js` | Recursos interativos: contar sons, separar sílabas, achar a sílaba forte, decidir o acento, montar palavras, descobrir a classe |
+| `js/recursos.js` | Recursos interativos: contar sons, separar sílabas, achar a sílaba forte, decidir o acento, montar palavras, descobrir a classe, trocar a palavra de ligação |
 | `js/modulo1.js` | Módulo 1: Fonologia |
 | `js/modulo2.js` | Módulo 2: Morfologia |
 | `js/app.js` | Telas e lista de módulos (`TRILHA`) |
@@ -101,3 +101,23 @@ Explicações, exemplos e exercícios foram escritos para este app. Os materiais
 **O que o VOLP mudou nas aulas:** "noitecer" existe, por isso "anoitecer" não serve de exemplo de parassíntese; "couves-flor" e "couves-flores" valem as duas; "champanha" vale nos dois gêneros. Não usar esses casos em exercício de resposta única.
 
 **Básico, sem fonte oficial anotada:** plural das palavras em -r, -z, -m, -l e -s; abreviação e sigla; derivação imprópria; comparativo; posição do adjetivo; locuções adjetivas.
+
+### Módulo 2: Morfologia (parte 2)
+**Materiais de estudo consultados**
+- Professora Pamba: apostilas de Artigo, Numeral, Advérbio, Preposição e Conjunção
+- Professor Noslen: resumo das aulas de Pronomes
+- Resumo de Morfologia (parte 1) e tabela comparativa de artigo e preposição
+
+**Fontes oficiais** (consultadas em 29/12/2026)
+- Universidade Federal de Sergipe, Colégio de Aplicação, roteiro de classes de palavras (definições, tipos e listas dos oito assuntos): endereço na parte 1
+- Conselho Nacional de Justiça, livreto de língua portuguesa, 2015 (artigos; milhão, "avos", meio-dia e meia, reis, papas e séculos; -mente; mais bem; preposições acidentais; em vez de e ao invés de; à medida que; posto que): https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/b11cb37beb93ffacb85bd6f45270972a.pdf
+- Manual de Comunicação do Senado Federal: este, esse e aquele: https://www12.senado.leg.br/manualdecomunicacao/estilos/este-esse-esta-essa-isto-isso ; onde e em que: https://www12.senado.leg.br/manualdecomunicacao/estilos/onde-em-que ; de o, de ele: https://www12.senado.leg.br/manualdecomunicacao/estilos/de-o-de-ele-de-este
+- Tribunal Regional Federal da 3ª Região, Conexão Emag (eu e mim; onde e aonde; aquele; bastante; todo e todo o; ao encontro de e de encontro a; na medida em que e à medida que; e nem): https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa
+- Tribunal de Justiça de Santa Catarina, Dicas de português (cujo): https://www.tjsc.jus.br/web/servidor/dicas-de-portugues/-/asset_publisher/0rjJEBzj2Oes/content/cujo
+- Manual de Redação da Presidência da República, 2ª edição (tratamento e concordância): https://www.planalto.gov.br/ccivil_03/manual/2a_edi%C3%A7%C3%A3o_2002/manual2.htm
+- Decreto 9.758/2019 ("senhor" na comunicação com agentes públicos federais): https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/decreto/d9758.htm
+- VOLP, Academia Brasileira de Letras (ordinais)
+
+**O que o VOLP mudou:** "cinquentésimo" e "sessentésimo" existem; não usar como alternativa errada.
+
+**Básico, sem fonte oficial anotada:** as formas lo e no; Vossa Majestade e Vossa Alteza; plural de qualquer; algum depois do nome; mal e mau; sob e sobre; combinação e contração; mas e mais.

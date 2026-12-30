@@ -1,6 +1,6 @@
 /* Recursos interativos do ELNY Português (somam-se ao objeto PT do motor).
    PT.sons: contar letras e sons · PT.corta: separar sílabas · PT.toque: achar a sílaba forte · PT.acento: decidir o acento
-   PT.montar: juntar prefixo, base e sufixo · PT.frase: descobrir a classe de cada palavra da frase */
+   PT.montar: juntar prefixo, base e sufixo · PT.frase: descobrir a classe de cada palavra da frase · PT.troca: trocar a palavra de ligação e ver o sentido mudar */
 'use strict';
 {
 const botao = (t, c = '') => `<button type="button" class="${c}">${t}</button>`;
@@ -95,5 +95,13 @@ PT.frase = (el, titulo, dica, nomes, porque, itens) => roda(el, titulo, dica, it
     feitas.add(at); alvo.classList.remove('junto', 'errada'); alvo.classList.add('certa'); alvo.innerHTML = `${ps[at][0]}<small>${nomes[c]}</small>`; cs.hidden = true;
     msg('bom', `Isso: <b>${w}</b> é ${nomes[c]}. ${meu[at] || nomes[c][0].toUpperCase() + nomes[c].slice(1) + ': ' + porque[c]}${feitas.size === ps.length ? ' <b>Frase completa!</b>' : ''}`); at = -1;
   };
+}, 'Outra frase');
+
+// ---------- trocar a palavra e ver o sentido mudar ----------
+// item: ['Café ___ açúcar', [['com', 'o açúcar está no café.'], ['sem', 'não há açúcar.']]]
+PT.troca = (el, titulo, dica, itens) => roda(el, titulo, dica, itens, (p, [f, ops], msg) => {
+  p.innerHTML = `<p class="enun">${f.replace('___', '<mark class="vaga">____</mark>')}</p><div class="chips">${ops.map(([w], i) => `<button type="button" data-i="${i}" aria-pressed="false">${w}</button>`).join('')}</div>`;
+  const cs = p.querySelector('.chips'), v = p.querySelector('.vaga');
+  cs.onclick = e => { const b = e.target.closest('button'); if (!b) return; const [w, d] = ops[+b.dataset.i]; cs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); v.textContent = w; msg('bom', `<b>${w[0].toUpperCase() + w.slice(1)}</b>: ${d}`); };
 }, 'Outra frase');
 }
