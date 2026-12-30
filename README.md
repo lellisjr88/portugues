@@ -17,8 +17,7 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 | Módulo | Situação |
 |---|---|
 | 1. Fonologia (19 assuntos: letra e som, vogais, encontros, sílabas, ortografia, homônimos, porquês, acentuação e hífen) | ✅ |
-| 2. Morfologia, partes 1 e 2 de 3 (15 assuntos: partes da palavra, prefixo e sufixo, união de palavras, dez classes, substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição e conjunção) | ✅ |
-| 2. Morfologia, parte 3 (verbo e interjeição) | em breve |
+| 2. Morfologia (23 assuntos: partes da palavra, prefixo e sufixo, união de palavras, dez classes, substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição, conjunção, verbo em cinco aulas, vozes verbais, interjeição e revisão) | ✅ |
 | 3. Sintaxe | em breve |
 | 4. Semântica | em breve |
 | 5. Estilística | em breve |
@@ -29,7 +28,7 @@ O progresso fica salvo no próprio navegador (chaves `pt-...` do localStorage), 
 | `index.html` | Página única |
 | `css/app.css` | Visual, com modo claro e escuro |
 | `js/motor.js` | Motor de exercícios, progresso, erros, desafio e diagnóstico (objeto `PT`) |
-| `js/recursos.js` | Recursos interativos: contar sons, separar sílabas, achar a sílaba forte, decidir o acento, montar palavras, descobrir a classe, trocar a palavra de ligação |
+| `js/recursos.js` | Recursos interativos: contar sons, separar sílabas, achar a sílaba forte, decidir o acento, montar palavras, descobrir a classe, trocar a palavra de ligação, conjugar na linha do tempo, ver a mesma cena dita de outro jeito |
 | `js/modulo1.js` | Módulo 1: Fonologia |
 | `js/modulo2.js` | Módulo 2: Morfologia |
 | `js/app.js` | Telas e lista de módulos (`TRILHA`) |
@@ -121,3 +120,23 @@ Explicações, exemplos e exercícios foram escritos para este app. Os materiais
 **O que o VOLP mudou:** "cinquentésimo" e "sessentésimo" existem; não usar como alternativa errada.
 
 **Básico, sem fonte oficial anotada:** as formas lo e no; Vossa Majestade e Vossa Alteza; plural de qualquer; algum depois do nome; mal e mau; sob e sobre; combinação e contração; mas e mais.
+
+### Módulo 2: Morfologia (parte 3)
+**Materiais de estudo consultados**
+- Resumos de Tempos e modos verbais e de Morfologia (parte 1)
+- Português: Esquemas e Resumos (verbo, vozes verbais e interjeição)
+
+**Fontes oficiais** (consultadas em 30/12/2026)
+- Conselho Nacional de Justiça, livreto de língua portuguesa, 2015 (conjugações; uso dos tempos e modos; seja, trouxe, quis; futuro do subjuntivo; haver, fazer e verbos de fenômeno; defectivos; infinitivo pessoal; gerundismo; particípios): endereço na parte 2
+- Universidade Federal de Sergipe, Colégio de Aplicação, roteiro de classes de palavras (definição de verbo e de interjeição): endereço na parte 1
+- Universidade Federal de Minas Gerais, Revista de Estudos da Linguagem (formação tradicional do imperativo e uso de "fala" e "fale" com você): https://periodicos.ufmg.br/index.php/relin/article/download/55112/45567/204719
+- Tribunal de Justiça de Santa Catarina, Dicas de português (particípios; tinha chegado): https://www.tjsc.jus.br/web/servidor/dicas-de-portugues/-/asset_publisher/0rjJEBzj2Oes/content/verbo-no-participio
+- Tribunal de Justiça de Minas Gerais, Gotas da Língua Portuguesa, n. 40 (futuro do subjuntivo) e n. 60 (dois particípios), lidos no trecho da busca: https://bd.tjmg.jus.br/bitstreams/f2db14ce-75c0-4ab4-b3ef-b7c288538fb3/download ; https://bd-login.tjmg.jus.br/jspui/bitstream/tjmg/6505/1/60%20Verbos%20abundantes.pdf
+- Tribunal Regional Federal da 3ª Região, Conexão Emag (ver e vir; prever e intervir): https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/quando-eu-ver-ou-quando-eu-vir
+- Tribunal de Justiça de Pernambuco, Revista Conecta (ver, vir, ter, pôr e derivados; têm, vêm, veem, mantém e mantêm): https://portal.tjpe.jus.br/web/revista-conecta-tjpe/-/qual-o-jeito-certo-de-conjugar-o-verbo-ver-e-o-verbo-vir-
+- Superior Tribunal de Justiça, dica 16 (passiva com "se" e concordância): https://ead.stj.jus.br/pluginfile.php/105436/mod_resource/content/11/assets/files/2dica-16.pdf
+- VOLP, Academia Brasileira de Letras (interjeições e particípios)
+
+**O que o VOLP mudou:** "eba", "oxe" e "vixe" não aparecem na busca; ficaram fora dos exemplos. "Abrido", "escrevido", "fazido", "truxe" e "seje" não têm registro.
+
+**Básico, sem fonte oficial anotada:** passagem da ativa para a passiva com "ser"; vozes reflexiva e recíproca; sê e sede; verbos regulares com troca de letra (fico, fiquei); os cinco verbos em -iar que fogem da regra; tipos de interjeição; ó e oh.

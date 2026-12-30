@@ -10,7 +10,8 @@ const PASTA = 'portugues', MATERIA = 'ELNY Português', BASE = '/' + PASTA + '/'
 // nomes de endereço melhores que o nome curto da aula
 const ESPECIAIS = {
   orto: 'ortografia', gjx: 'g-j-c-cedilha-x-e-ch', hsao: 'h-inicial-sao-cao-e-ssao', eiou: 'e-ou-i-o-ou-u', acento1: 'acentuacao-oxitonas-e-proparoxitonas', acento2: 'acentuacao-paroxitonas', acento3: 'acentuacao-hiatos-e-casos-especiais', notacoes: 'sinais-da-escrita', derivacao: 'prefixo-e-sufixo', composicao: 'composicao-de-palavras', classes: 'classes-de-palavras', subst1: 'tipos-de-substantivo', subst2: 'substantivo-genero-plural-e-grau', partes: 'partes-da-palavra',
-  pronome1: 'pronome-pessoal-e-de-tratamento', pronome2: 'pronome-possessivo-demonstrativo-e-outros', pronome3: 'pronome-relativo'
+  pronome1: 'pronome-pessoal-e-de-tratamento', pronome2: 'pronome-possessivo-demonstrativo-e-outros', pronome3: 'pronome-relativo',
+  verbo1: 'verbo-pessoa-tempo-e-modo', verbo2: 'tempos-verbais-do-indicativo', verbo3: 'subjuntivo-e-imperativo', verbo4: 'infinitivo-gerundio-e-participio', verbo5: 'verbos-regulares-e-irregulares', revclasses: 'revisao-das-classes-de-palavras'
 };
 
 // ---------- lê as aulas ----------

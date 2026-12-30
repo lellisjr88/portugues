@@ -34,5 +34,13 @@ const ENDERECOS = {
   numeral: 'numeral',
   adverbio: 'adverbio',
   preposicao: 'preposicao',
-  conjuncao: 'conjuncao'
+  conjuncao: 'conjuncao',
+  verbo1: 'verbo-pessoa-tempo-e-modo',
+  verbo2: 'tempos-verbais-do-indicativo',
+  verbo3: 'subjuntivo-e-imperativo',
+  verbo4: 'infinitivo-gerundio-e-participio',
+  verbo5: 'verbos-regulares-e-irregulares',
+  vozes: 'vozes-verbais',
+  interjeicao: 'interjeicao',
+  revclasses: 'revisao-das-classes-de-palavras'
 };

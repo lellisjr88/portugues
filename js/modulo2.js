@@ -1,4 +1,4 @@
-/* Módulo 2 — Morfologia (partes 1 e 2 de 3: formação de palavras, dez classes, substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição e conjunção)
+/* Módulo 2 — Morfologia (formação de palavras e as dez classes, uma a uma; verbo em cinco aulas, vozes verbais e revisão)
    Cada exercício do banco: [nível 1-3, pergunta, resposta certa, [[errada, por que está errada]...], [passos], para lembrar]
    Acrescente exercícios novos sempre NO FIM do banco: a posição é o código usado para guardar os erros.
    Textos, exemplos e exercícios escritos para este app. Fontes de conferência: ver README.md. */
@@ -916,14 +916,563 @@ const conjuncao = {
   extra(el) { PT.troca(el, 'Troque a ligação', 'Os fatos são os mesmos. Toque em cada palavra e veja a relação mudar.', TROCA_C); }
 };
 
-const TODOS = [partes, derivacao, composicao, classes, subst1, subst2, adjetivo, pronome1, pronome2, pronome3, artigo, numeral, adverbio, preposicao, conjuncao];
+// ================= VERBOS: CONJUGAÇÃO =================
+// terminações na ordem: eu, tu, ele, nós, vós, eles · grupos: 0 = -ar, 1 = -er, 2 = -ir
+const sep = s => s.split(' ');
+const FIM = {
+  pre: ['o as a amos ais am', 'o es e emos eis em', 'o es e imos is em'], per: ['ei aste ou amos astes aram', 'i este eu emos estes eram', 'i iste iu imos istes iram'],
+  imp: ['ava avas ava ávamos áveis avam', 'ia ias ia íamos íeis iam', 'ia ias ia íamos íeis iam'], mqp: ['ara aras ara áramos áreis aram', 'era eras era êramos êreis eram', 'ira iras ira íramos íreis iram'],
+  fut: ['arei arás ará aremos areis arão', 'erei erás erá eremos ereis erão', 'irei irás irá iremos ireis irão'], fup: ['aria arias aria aríamos aríeis ariam', 'eria erias eria eríamos eríeis eriam', 'iria irias iria iríamos iríeis iriam'],
+  spr: ['e es e emos eis em', 'a as a amos ais am', 'a as a amos ais am'], sim: ['asse asses asse ássemos ásseis assem', 'esse esses esse êssemos êsseis essem', 'isse isses isse íssemos ísseis issem'], sfu: ['ar ares ar armos ardes arem', 'er eres er ermos erdes erem', 'ir ires ir irmos irdes irem']
+};
+const regular = (inf, comp) => { const g = ['ar', 'er', 'ir'].indexOf(inf.slice(-2)), rad = inf.slice(0, -2), v = { inf, rad, comp }; Object.keys(FIM).forEach(t => { v[t] = sep(FIM[t][g]).map(f => rad + f); }); return v; };
+const irregular = (inf, rad, comp, t) => { const v = { inf, rad, comp }; Object.keys(t).forEach(k => { v[k] = sep(t[k]); }); return v; };
+const REG = [regular('cantar', ''), regular('vender', ' bolo'), regular('partir', ' cedo')];
+const IRR = [
+  irregular('fazer', 'faz', ' o jantar', { pre: 'faço fazes faz fazemos fazeis fazem', per: 'fiz fizeste fez fizemos fizestes fizeram', fut: 'farei farás fará faremos fareis farão', spr: 'faça faças faça façamos façais façam', sfu: 'fizer fizeres fizer fizermos fizerdes fizerem' }),
+  irregular('ter', 't', ' tempo', { pre: 'tenho tens tem temos tendes têm', per: 'tive tiveste teve tivemos tivestes tiveram', fut: 'terei terás terá teremos tereis terão', spr: 'tenha tenhas tenha tenhamos tenhais tenham', sfu: 'tiver tiveres tiver tivermos tiverdes tiverem' }),
+  irregular('ver', 'v', ' o jogo', { pre: 'vejo vês vê vemos vedes veem', per: 'vi viste viu vimos vistes viram', fut: 'verei verás verá veremos vereis verão', spr: 'veja vejas veja vejamos vejais vejam', sfu: 'vir vires vir virmos virdes virem' }),
+  irregular('vir', 'v', ' de ônibus', { pre: 'venho vens vem vimos vindes vêm', per: 'vim vieste veio viemos viestes vieram', fut: 'virei virás virá viremos vireis virão', spr: 'venha venhas venha venhamos venhais venham', sfu: 'vier vieres vier viermos vierdes vierem' }),
+  irregular('pôr', 'p', ' a mesa', { pre: 'ponho pões põe pomos pondes põem', per: 'pus puseste pôs pusemos pusestes puseram', fut: 'porei porás porá poremos poreis porão', spr: 'ponha ponhas ponha ponhamos ponhais ponham', sfu: 'puser puseres puser pusermos puserdes puserem' }),
+  irregular('trazer', 'traz', ' o pão', { pre: 'trago trazes traz trazemos trazeis trazem', per: 'trouxe trouxeste trouxe trouxemos trouxestes trouxeram', fut: 'trarei trarás trará traremos trareis trarão', spr: 'traga tragas traga tragamos tragais tragam', sfu: 'trouxer trouxeres trouxer trouxermos trouxerdes trouxerem' }),
+  irregular('ir', '', ' à feira', { pre: 'vou vais vai vamos ides vão', per: 'fui foste foi fomos fostes foram', fut: 'irei irás irá iremos ireis irão', spr: 'vá vás vá vamos vades vão', sfu: 'for fores for formos fordes forem' })
+];
+// tempos da linha do tempo: k = tempo; x = lugar na linha (0 a 100); f = frase; d = o que mostra
+const T_MQP = { k: 'mqp', nome: 'mais-que-perfeito', x: 8, f: 'Quando a festa começou, {s} já {v}.', d: 'aconteceu antes de outro fato passado.' };
+const T_IMP = { k: 'imp', nome: 'imperfeito', x: 24, f: 'Antigamente, {s} {v} todo dia.', d: 'era costume, ou estava em andamento.' };
+const T_PER = { k: 'per', nome: 'perfeito', x: 34, f: 'Ontem, {s} {v}.', d: 'aconteceu e acabou.' };
+const T_PRE = { k: 'pre', nome: 'presente', x: 50, f: 'Hoje em dia, {s} {v}.', d: 'acontece agora ou é costume.' };
+const T_FUP = { k: 'fup', nome: 'futuro do pretérito', x: 66, f: 'Se fosse possível, {s} {v}.', d: 'aconteceria, mas depende de uma condição.', talvez: 1 };
+const T_FUT = { k: 'fut', nome: 'futuro do presente', x: 84, f: 'Amanhã, {s} {v}.', d: 'ainda vai acontecer.' };
+const T_SPR = { k: 'spr', nome: 'subjuntivo: que…', x: 66, f: 'É bom que {s} {v}.', d: 'é um desejo ou uma possibilidade, e não um fato.', talvez: 1 };
+const T_SFU = { k: 'sfu', nome: 'subjuntivo: quando…', x: 84, f: 'Quando {s} {v}, aviso você.', d: 'pode acontecer no futuro.', talvez: 1 };
+const simples3 = (t, nome) => ({ ...t, nome });
+
+// ================= 16. VERBO 1: PESSOA, TEMPO E MODO =================
+const VREG = ['cantar', 'falar', 'trabalhar', 'cozinhar', 'estudar', 'vender', 'comer', 'correr', 'beber', 'dividir', 'partir', 'abrir'].map(x => regular(x, ''));
+const SUJ = [['eu', 0], ['tu', 1], ['ela', 2], ['você', 2], ['o vizinho', 2], ['nós', 3], ['elas', 5], ['vocês', 5], ['os vizinhos', 5]];
+const PESN = ['eu', 'tu', 'ele, ela ou você', 'nós', 'vós', 'eles, elas ou vocês'];
+const quemFaz = nv => {
+  const v = pick(VREG), t = nv === 1 ? 'pre' : nv === 2 ? 'fut' : 'per', [s, p] = pick(nv === 1 ? SUJ.filter(x => x[1] !== 1) : SUJ), certa = v[t][p];
+  const er = embaralhar([0, 1, 2, 3, 5].filter(i => v[t][i] !== certa)).slice(0, 3).map(i => [v[t][i], `${Cap(v[t][i])} combina com "${PESN[i]}".`]);
+  const abre = { pre: 'Todo domingo', fut: 'Amanhã', per: 'Ontem' }[t];
+  return { nv, q: `Qual forma de ${b(v.inf)} completa a frase?<br>${abre}, ${s} <b>____</b>.`, certa, erradas: er, passos: [`Veja quem faz a ação: ${s}.`, `O final do verbo muda com a pessoa. Com "${s}": <mark>${certa}</mark>.`], mac: 'o final do verbo combina com quem faz a ação.' };
+};
+const NMOD = { ind: 'Indicativo', sub: 'Subjuntivo', imp: 'Imperativo' }, IMOD = { ind: 'apresenta algo como fato, certo.', sub: 'apresenta algo como dúvida, desejo ou possibilidade.', imp: 'pede, manda ou aconselha.' };
+const TMOD = [
+  ['A loja <b>abre</b> às nove.', 'ind', 'É um fato: a loja abre.', 1], ['<b>Feche</b> o portão, por favor.', 'imp', 'É um pedido.', 1], ['Tomara que <b>chova</b>.', 'sub', 'É um desejo.', 1], ['Ontem <b>choveu</b>.', 'ind', 'É um fato que já aconteceu.', 1], ['<b>Beba</b> bastante água.', 'imp', 'É um conselho.', 1], ['Talvez ele <b>venha</b>.', 'sub', 'É uma dúvida: talvez.', 1],
+  ['Espero que você <b>goste</b>.', 'sub', 'É um desejo, depois de "espero que".', 2], ['Ela <b>voltará</b> amanhã.', 'ind', 'Quem fala dá como certo.', 2], ['Não <b>corram</b> na escada.', 'imp', 'É uma ordem para não fazer.', 2], ['Se eu <b>tivesse</b> tempo, iria.', 'sub', 'É uma suposição: eu não tenho tempo.', 2], ['Sei que ele <b>mora</b> aqui.', 'ind', 'Quem fala tem certeza: sei.', 2], ['Quando você <b>puder</b>, me ligue.', 'sub', 'É uma possibilidade no futuro.', 2],
+  ['Duvido que ela <b>aceite</b>.', 'sub', 'É uma dúvida, depois de "duvido que".', 3], ['Acho que ele não <b>vem</b>.', 'ind', 'Depois de "acho que", o verbo fica como um fato para quem fala.', 3], ['<b>Tenha</b> calma.', 'imp', 'É um conselho dado a alguém.', 3], ['Embora <b>tenha</b> pressa, ele espera.', 'sub', 'A palavra "embora" pede o subjuntivo.', 3], ['<b>Vamos</b> cantar juntos, pessoal!', 'imp', 'É um convite: quem fala chama os outros.', 3], ['Nós <b>cantamos</b> todo sábado.', 'ind', 'É um costume, um fato.', 3]
+];
+const CENA_MODO = [
+  [['fato', 'Você <b>fecha</b> a porta.', '<b>Indicativo</b>. Conto o que acontece.'], ['desejo', 'Quero que você <b>feche</b> a porta.', '<b>Subjuntivo</b>. A porta ainda não foi fechada: é a minha vontade.'], ['pedido', '<b>Feche</b> a porta.', '<b>Imperativo</b>. Falo direto com você. A forma é igual à do subjuntivo, mas o papel é outro.']],
+  [['fato', 'Ana <b>vem</b> hoje.', '<b>Indicativo</b>. É certo para quem fala.'], ['dúvida', 'Talvez Ana <b>venha</b> hoje.', '<b>Subjuntivo</b>. A palavra "talvez" mostra a dúvida.'], ['pedido', 'Ana, <b>venha</b> hoje!', '<b>Imperativo</b>. Falo com a Ana e peço.']],
+  [['fato', 'Eles <b>estudam</b> à noite.', '<b>Indicativo</b>. É um costume deles.'], ['possibilidade', 'Se eles <b>estudassem</b> à noite, teriam a tarde livre.', '<b>Subjuntivo</b>. É só uma suposição.'], ['conselho', '<b>Estudem</b> à noite.', '<b>Imperativo</b>. Aconselho vocês.']]
+];
+const verbo1 = {
+  id: 'verbo1', nome: 'Verbo 1: pessoa, tempo e modo',
+  texto: `<h3>Comece aqui: o recado cortado</h3>
+    <p>Você recebe uma mensagem que diz só isto: "<b>Chegaremos</b>".</p>
+    <p>É uma palavra só, mas você já sabe três coisas:</p>
+    ${linhas([['<b>cheg</b>aremos', 'o que acontece: chegar'], ['chegare<b>mos</b>', 'quem: nós'], ['chega<b>re</b>mos', 'quando: ainda vai acontecer']])}
+    <p>Nenhuma outra classe conta tanto. Essa palavra é o <b>verbo</b>.</p>
+    <h3>1. O que o verbo mostra</h3>
+    ${tab(['Mostra', 'Exemplo'], [['uma <b>ação</b>', 'O menino <b>correu</b>.'], ['um <b>estado</b>, como alguém está ou é', 'O menino <b>está</b> cansado.'], ['um <b>fenômeno da natureza</b>', '<b>Choveu</b> à tarde.']])}
+    <p>O teste mais seguro é outro: <b>o verbo muda com a pessoa e com o tempo</b>. Eu corro, nós corremos, ontem eu corri. A palavra "corrida" também fala de ação, mas não faz isso: é um nome.</p>
+    <h3>2. O nome do verbo</h3>
+    <p>Para falar de um verbo, usamos a forma que termina em <b>r</b>: cantar, vender, partir. Ela se chama <b>infinitivo</b>. A vogal antes do r separa os verbos em três grupos, as <b>conjugações</b>:</p>
+    ${tab(['Grupo', 'Termina em', 'Exemplos'], [['<b>1ª</b>', '-ar', 'cantar, falar, estudar'], ['<b>2ª</b>', '-er', 'vender, comer, correr'], ['<b>3ª</b>', '-ir', 'partir, abrir, dividir']])}
+    <p>E <b>pôr</b>? Fica na 2ª, porque antigamente era "poer". O <b>e</b> ainda aparece: põ<b>e</b>, pus<b>e</b>ra.</p>
+    <h3>3. As peças do verbo</h3>
+    ${linhas([['<b>cant</b>-o, <b>cant</b>-amos, <b>cant</b>-aram', 'cant- é o radical: guarda o sentido'], ['cant-<b>o</b>, cant-<b>amos</b>, cant-<b>aram</b>', 'o final muda: mostra quem e quando']])}
+    <p>Mudar o verbo em todas as suas formas é <b>conjugar</b>.</p>
+    <h3>4. A pessoa: quem?</h3>
+    ${tab(['Pessoa', 'Um só', 'Mais de um'], [['<b>1ª</b>: quem fala', 'eu canto', 'nós cantamos'], ['<b>2ª</b>: com quem se fala', 'tu cantas', 'vós cantais'], ['<b>3ª</b>: de quem se fala', 'ele, ela canta', 'eles, elas cantam']])}
+    <p><b>Atenção a "você".</b> Você é a pessoa com quem eu falo, mas o verbo vai para a <b>3ª</b>: você cant<b>a</b>, vocês cant<b>am</b>. O "vós" quase não se usa hoje, mas aparece em textos antigos e religiosos.</p>
+    <p>Como o final já mostra a pessoa, muitas vezes nem é preciso dizer "eu" ou "nós": "Cheguei cedo", "Voltamos tarde".</p>
+    <h3>5. O tempo: quando?</h3>
+    ${linhas([['Ontem eu <b>cantei</b>.', 'passado, que também se chama pretérito'], ['Hoje eu <b>canto</b>.', 'presente'], ['Amanhã eu <b>cantarei</b>.', 'futuro']])}
+    <p>Alguns desses tempos se dividem em outros. É o assunto da próxima aula.</p>
+    <h3>6. O modo: com que intenção?</h3>
+    <p>Pense em uma porta aberta. Dá para falar dela de três jeitos:</p>
+    ${tab(['Modo', 'Para quê', 'Exemplo'], [['<b>Indicativo</b>', 'contar um fato', 'Ele <b>fecha</b> a porta.'], ['<b>Subjuntivo</b>', 'dúvida, desejo, possibilidade', 'Quero que ele <b>feche</b> a porta.'], ['<b>Imperativo</b>', 'pedir, mandar, aconselhar', '<b>Feche</b> a porta.']])}
+    ${resumo('verbo mostra ação, estado ou fenômeno, e muda com a pessoa e o tempo. O radical guarda o sentido; o final mostra quem e quando. São três grupos (-ar, -er, -ir), três pessoas, no singular e no plural, e três modos: indicativo conta, subjuntivo supõe ou deseja, imperativo pede.')}`,
+  banco: [
+    [1, 'Em <b>As crianças dormiram cedo</b>, qual palavra é o verbo?', 'dormiram', [['crianças', 'É o nome de quem fez a ação: substantivo.'], ['cedo', 'Mostra quando: advérbio.'], ['As', 'Apresenta crianças: artigo.']], ['O que elas fizeram? Dormiram.', 'Muda com a pessoa: eu dormi, elas dormiram.']],
+    [1, 'Quem faz a ação em <b>Viajamos ontem</b>?', 'nós', [['eu', 'Seria "viajei".'], ['eles', 'Seria "viajaram".'], ['ela', 'Seria "viajou".']], ['Olhe o final: viaja<mark>mos</mark>.', 'O final -mos é de "nós".'], 'terminou em -mos? É nós.'],
+    ce(1, 'Em <b>Você canta bem</b>, o verbo está na 3ª pessoa.', true, ['Você é a pessoa com quem se fala.', 'Mas o verbo usa a mesma forma de "ele": ele canta, você canta.', 'É a 3ª pessoa.']),
+    [1, 'A que grupo pertence o verbo <b>beber</b>?', '2ª conjugação', [['1ª conjugação', 'A 1ª termina em -ar, como cantar.'], ['3ª conjugação', 'A 3ª termina em -ir, como partir.']], ['Olhe a vogal antes do r: beb<mark>er</mark>.', 'Verbo em -er: 2ª conjugação.']],
+    [2, 'Em qual frase a palavra destacada é verbo?', 'Eu <b>almoço</b> ao meio-dia.', [['O <b>almoço</b> está pronto.', 'Há "o" antes: é o nome da refeição.'], ['A <b>corrida</b> foi longa.', 'Há "a" antes: é o nome da ação, e não muda com a pessoa.'], ['Gosto de <b>chuva</b>.', 'É o nome do fenômeno. O verbo seria chover.']], ['Troque a pessoa: eu almoço, nós almoçamos.', 'Mudou com a pessoa: é verbo.'], 'muda com eu, você e nós? É verbo.'],
+    ce(2, 'Em <b>A sopa está fria</b>, a palavra <b>está</b> não é verbo, porque ninguém faz nenhuma ação.', false, ['O verbo também mostra estado.', 'E ele muda: a sopa está, as sopas estão, a sopa estava.', 'Está é verbo.']),
+    [2, 'Qual é o radical de <b>vendemos, vendi, venderão</b>?', 'vend-', [['vender', 'Esse é o infinitivo. Em "vendi" não há "vender".'], ['ve-', 'O pedaço que se repete é maior: compare as três.'], ['-mos', 'Isso é final: mostra a pessoa.']], ['Procure o que não muda.', '<mark>vend</mark>emos, <mark>vend</mark>i, <mark>vend</mark>erão.']],
+    [2, 'O pai diz: <b>Arrume o quarto.</b> Qual é o modo do verbo?', 'Imperativo', [['Indicativo', 'Contaria um fato: "Você arruma o quarto".'], ['Subjuntivo', 'Mostraria um desejo dentro de outra frase: "Quero que você arrume".']], ['Ele fala direto com alguém e manda fazer.', 'Ordem ou pedido: imperativo.']],
+    [3, 'O verbo <b>compor</b> pertence a qual grupo?', '2ª conjugação', [['1ª conjugação', 'A 1ª tem a vogal a: cantar.'], ['3ª conjugação', 'A 3ª tem a vogal i: partir.'], ['A um quarto grupo, o dos verbos em -or', 'São três grupos. Pôr e seus derivados ficam na 2ª.']], ['Compor vem de pôr.', 'Pôr já foi "poer", e o e reaparece: ele compõ<mark>e</mark>.', 'Por isso: 2ª conjugação.']],
+    [3, 'Qual par mostra primeiro um <b>fato</b> e depois uma <b>possibilidade</b>?', 'Ele viaja hoje. / Talvez ele viaje hoje.', [['Talvez ele viaje hoje. / Ele viaja hoje.', 'Está ao contrário: primeiro a possibilidade.'], ['Ele viaja hoje. / Ele viajou ontem.', 'Os dois são fatos: um no presente, outro no passado.'], ['Viaje hoje! / Ele viaja hoje.', 'O primeiro é um pedido.']], ['Viaj<mark>a</mark>: fato, indicativo.', 'Viaj<mark>e</mark>, com "talvez": possibilidade, subjuntivo.']]
+  ],
+  geradores: [quemFaz, deTipo(TMOD, NMOD, IMOD, 'Em que modo está o verbo destacado?')],
+  extra(el) { PT.conjuga(el, 'Monte o verbo', 'Escolha o verbo, quem faz e quando. Veja o final mudar e o radical ficar parado.', REG, [simples3(T_PER, 'passado'), T_PRE, simples3(T_FUT, 'futuro')], 'pre'); }
+};
+
+// ================= 17. VERBO 2: TEMPOS DO INDICATIVO =================
+const NT = { pre: 'Presente', per: 'Pretérito perfeito', imp: 'Pretérito imperfeito', mqp: 'Pretérito mais-que-perfeito', fut: 'Futuro do presente', fup: 'Futuro do pretérito' };
+const IT = { pre: 'acontece agora ou é costume de hoje.', per: 'aconteceu e acabou.', imp: 'era costume no passado, ou estava em andamento.', mqp: 'aconteceu antes de outro fato passado.', fut: 'ainda vai acontecer.', fup: 'aconteceria, com uma condição, ou é um pedido gentil.' };
+const TTEM = [
+  ['Ela <b>trabalha</b> no centro.', 'pre', 'É assim hoje: um costume.', 1], ['Ontem eu <b>perdi</b> a chave.', 'per', 'Aconteceu uma vez e acabou.', 1], ['Amanhã nós <b>viajaremos</b>.', 'fut', 'Ainda vai acontecer.', 1], ['Quando criança, ele <b>brincava</b> na rua.', 'imp', 'Era um costume daquela época.', 1], ['O correio <b>passou</b> às dez.', 'per', 'Passou, e pronto: acabou.', 1], ['Eu <b>gosto</b> de café.', 'pre', 'Vale para hoje.', 1],
+  ['Eu <b>dormia</b> quando o telefone tocou.', 'imp', 'Estava em andamento quando outra coisa aconteceu.', 2], ['Com mais tempo, eu <b>ajudaria</b>.', 'fup', 'Depende de uma condição: ter tempo.', 2], ['A Terra <b>gira</b> em torno do Sol.', 'pre', 'Vale sempre. O presente também serve para isso.', 2], ['As aulas <b>começarão</b> em fevereiro.', 'fut', 'O final -ão mostra o futuro.', 2], ['As aulas <b>começaram</b> em fevereiro.', 'per', 'O final -am mostra o passado.', 2, ['mqp']], ['Antes, o ônibus <b>custava</b> menos.', 'imp', 'Era assim durante um tempo.', 2],
+  ['Quando cheguei, o trem já <b>partira</b>.', 'mqp', 'Primeiro o trem partiu, depois eu cheguei. É o mesmo que "tinha partido".', 3], ['Ele disse que <b>voltaria</b> logo.', 'fup', 'Era o futuro visto do passado: ele disse antes, e voltar viria depois.', 3], ['Ela contou que <b>estudara</b> na véspera.', 'mqp', 'Estudar veio antes de contar. É o mesmo que "tinha estudado".', 3], ['Você <b>poderia</b> me ajudar?', 'fup', 'Aqui ele deixa o pedido mais gentil.', 3], ['Enquanto eu <b>cozinhava</b>, ela lia.', 'imp', 'Duas ações em andamento ao mesmo tempo.', 3], ['Nós <b>saímos</b> ontem às oito.', 'per', 'A palavra "ontem" mostra que já acabou.', 3]
+];
+const CTX = {
+  1: [['pre', 'Hoje em dia, {s} ____ todos os dias.', ['imp', 'fut', 'mqp']], ['fut', 'Amanhã, {s} ____.', ['per', 'imp', 'mqp']], ['per', 'Ontem, às oito em ponto, {s} ____.', ['fut', 'pre', 'fup']]],
+  2: [['imp', 'Naquela época, {s} ____ todos os dias.', ['pre', 'fut']], ['fut', 'Na semana que vem, {s} ____.', ['per', 'imp', 'mqp']]],
+  3: [['fup', 'Se tudo fosse diferente, hoje {s} ____ mais.', ['fut', 'per', 'pre']], ['imp', 'Antigamente, {s} ____ toda noite.', ['pre', 'fut']]]
+};
+const PISTA = { pre: 'A pista mostra um costume de hoje.', per: 'A pista mostra um momento que já acabou.', imp: 'A pista mostra um costume do passado.', fut: 'A pista mostra algo que ainda vai acontecer.', fup: 'A pista é a condição: "se tudo fosse diferente".' };
+const qualTempo = nv => {
+  const v = pick(VREG), [t, f, er] = pick(CTX[nv]), [s, p] = pick(SUJ.filter(x => x[1] !== 1)), certa = v[t][p];
+  const outra = [3, 5, 0, 2].filter(i => i !== p && v[t][i] !== certa).slice(0, 1).map(i => [v[t][i], `O tempo está certo, mas ${v[t][i]} combina com "${PESN[i]}".`]);
+  return { nv, q: `Qual forma de ${b(v.inf)} completa a frase?<br>${f.replace('{s}', s).replace('____', '<b>____</b>')}`, certa, erradas: er.filter(k => v[k][p] !== certa).map(k => [v[k][p], `${NT[k]}: ${IT[k]}`]).concat(outra), passos: [PISTA[t], `${NT[t]}: ${IT[t]}`, `Com "${s}": <mark>${certa}</mark>.`] };
+};
+const verbo2 = {
+  id: 'verbo2', nome: 'Verbo 2: os tempos do indicativo',
+  texto: `<h3>Comece aqui: a mesma cozinha, vários momentos</h3>
+    ${linhas([['Minha avó <b>faz</b> pão.', 'faz até hoje'], ['Minha avó <b>fez</b> pão.', 'fez, acabou'], ['Minha avó <b>fazia</b> pão.', 'era costume dela'], ['Minha avó <b>fará</b> pão.', 'ainda vai fazer'], ['Minha avó <b>faria</b> pão.', 'mas algo faltou']])}
+    <p>É a mesma avó e o mesmo pão. Só o tempo do verbo mudou, e a história ficou outra.</p>
+    <h3>1. Os seis tempos do indicativo</h3>
+    <p>O indicativo é o modo de contar fatos. O passado tem três tempos, e o futuro tem dois:</p>
+    ${tab(['Tempo', 'Mostra', 'Cantar'], [['<b>Presente</b>', 'agora, costume, o que vale sempre', 'canto'], ['<b>Pretérito perfeito</b>', 'aconteceu e acabou', 'cantei'], ['<b>Pretérito imperfeito</b>', 'era costume, ou estava em andamento', 'cantava'], ['<b>Pretérito mais-que-perfeito</b>', 'antes de outro fato passado', 'cantara'], ['<b>Futuro do presente</b>', 'ainda vai acontecer', 'cantarei'], ['<b>Futuro do pretérito</b>', 'aconteceria, se…', 'cantaria']])}
+    <p>Os nomes ajudam. <b>Pretérito</b> é passado. <b>Perfeito</b> quer dizer terminado, completo. <b>Imperfeito</b> é o que não aparece terminado.</p>
+    <h3>2. Perfeito ou imperfeito?</h3>
+    <p>Pense em uma foto e em um filme. O perfeito é a foto: um momento, pronto. O imperfeito é o filme: a cena está correndo.</p>
+    ${linhas([['Eu <b>dormia</b>…', 'o filme: a ação está correndo'], ['…quando o telefone <b>tocou</b>.', 'a foto: aconteceu e pronto']])}
+    <h3>3. O passado do passado</h3>
+    ${linhas([['Quando cheguei, o trem já <b>partira</b>.', 'primeiro o trem partiu, depois eu cheguei'], ['Quando cheguei, o trem já <b>tinha partido</b>.', 'o mesmo sentido, do jeito que falamos hoje']])}
+    <p>A forma "partira" aparece mais em livros. No dia a dia, usamos <b>tinha</b> ou <b>havia</b> mais o verbo em -do.</p>
+    <h3>4. O futuro do pretérito</h3>
+    <p>Ele tem três usos comuns:</p>
+    ${linhas([['Se pudesse, <b>viajaria</b>.', 'depende de uma condição'], ['Ela disse que <b>viria</b>.', 'era futuro para quem estava no passado'], ['Você <b>poderia</b> me ajudar?', 'deixa o pedido mais gentil']])}
+    <h3>5. O futuro que mais falamos</h3>
+    <p>Na conversa, "cantarei" quase sempre vira "<b>vou cantar</b>". Os dois mostram futuro, e os dois são aceitos.</p>
+    <h3>6. Cuidado: -am ou -ão?</h3>
+    <p>É uma troca muito comum na escrita. A sílaba forte resolve:</p>
+    ${linhas([['Ontem eles can<b>ta</b>r<b>am</b>.', 'a força está no ta: passado, com -am'], ['Amanhã eles canta<b>rão</b>.', 'a força está no fim: futuro, com -ão']])}
+    <h3>7. "Tenho cantado" não é o mesmo que "cantei"</h3>
+    ${linhas([['<b>Cantei</b> no coral.', 'aconteceu, acabou'], ['<b>Tenho cantado</b> no coral.', 'vem se repetindo até hoje']])}
+    ${resumo('presente: agora ou costume. Perfeito: acabou. Imperfeito: era costume ou estava correndo. Mais-que-perfeito: antes de outro passado (partira, tinha partido). Futuro do presente: vai acontecer. Futuro do pretérito: aconteceria. Passado termina em -am; futuro, em -ão.')}`,
+  banco: [
+    [1, 'Qual frase fala de algo que <b>ainda vai</b> acontecer?', 'Ela pintará a sala.', [['Ela pintou a sala.', 'Já aconteceu e acabou.'], ['Ela pintava a sala.', 'É passado: estava em andamento ou era costume.'], ['Ela pinta a sala.', 'É presente.']], ['Olhe o final: pinta<mark>rá</mark>.', 'É futuro do presente.']],
+    [1, 'Complete: <b>Ontem os meninos ____ tarde.</b>', 'chegaram', [['chegarão', 'O final -ão é de futuro: "amanhã chegarão".'], ['chegam', 'É presente.'], ['chegariam', 'Dependeria de uma condição.']], ['A pista é "ontem": passado.', 'No passado, o final é -am: chegar<mark>am</mark>.'], 'ontem, -am; amanhã, -ão.'],
+    ce(1, 'Em <b>Eu jogava bola todo sábado</b>, o verbo mostra um costume do passado.', true, ['A pista é "todo sábado".', 'O final -ava mostra o imperfeito: era assim, por um tempo.']),
+    [2, 'Em <b>Eu lia quando a luz acabou</b>, qual ação estava em andamento?', 'ler', [['acabar', 'A luz acabou de uma vez: é a "foto".'], ['as duas', 'Só uma aparece correndo.']], ['Lia: imperfeito, o filme correndo.', 'Acabou: perfeito, a foto que interrompe.']],
+    [2, 'Qual frase traz um <b>pedido gentil</b>?', 'Você abriria a janela?', [['Você abriu a janela?', 'Pergunta se já aconteceu.'], ['Você abria a janela?', 'Pergunta sobre um costume do passado.'], ['Você abrirá a janela?', 'Pergunta sobre o futuro.']], ['O futuro do pretérito suaviza o pedido.', 'Abri<mark>ria</mark>: "você poderia abrir?".']],
+    ce(2, 'Em <b>Tenho dormido mal</b>, a pessoa dormiu mal uma única vez.', false, ['"Tenho dormido" mostra algo que vem se repetindo.', 'Uma única vez seria "dormi mal".']),
+    [2, 'Qual é a outra maneira de dizer <b>ela já saíra</b>?', 'ela já tinha saído', [['ela já sairá', 'Mudou o acento, mudou o tempo: sairá é futuro.'], ['ela já sairia', 'Sairia depende de uma condição.'], ['ela já saía', 'Saía mostra costume ou ação em andamento.']], ['Saíra é o passado do passado.', 'No dia a dia: <mark>tinha saído</mark>.']],
+    [3, 'Em qual frase aparecem dois passados, um <b>antes</b> do outro?', 'Quando a visita chegou, eu já lavara a louça.', [['Quando a visita chega, eu lavo a louça.', 'Os dois verbos estão no presente.'], ['Enquanto a visita falava, eu lavava a louça.', 'As duas ações correm ao mesmo tempo.'], ['Quando a visita chegar, eu lavarei a louça.', 'As duas estão no futuro.']], ['Primeiro lavei; depois a visita chegou.', 'Lavara é o mesmo que "tinha lavado": mais-que-perfeito.']],
+    [3, 'Em <b>Nós jantamos cedo</b>, o verbo está em que tempo?', 'Pode ser presente ou pretérito perfeito', [['Só pode ser presente', 'Também cabe: "Ontem nós jantamos cedo".'], ['Só pode ser pretérito perfeito', 'Também cabe: "Todo dia nós jantamos cedo".'], ['Pretérito imperfeito', 'Seria "jantávamos".']], ['Nos verbos em -ar, a forma com "nós" é igual nos dois tempos.', 'Quem decide é a pista: "ontem" ou "todo dia". Aqui não há pista.']],
+    [3, 'Em <b>O jornal disse que choveria</b>, por que não se usou <b>choverá</b>?', 'Porque a chuva é futura em relação a um momento passado', [['Porque com certeza não choveu', 'A frase não diz se choveu ou não.'], ['Porque chover não tem futuro', 'Tem: "amanhã choverá".'], ['Porque a frase é um pedido', 'Ninguém pede nada aqui.']], ['O jornal disse: passado.', 'A chuva viria depois disso.', 'Futuro visto do passado: futuro do pretérito.']]
+  ],
+  geradores: [qualTempo, deTipo(TTEM, NT, IT, 'Em que tempo está o verbo destacado?')],
+  extra(el) { PT.conjuga(el, 'Ande pela linha do tempo', 'Troque o tempo e veja onde a ação cai na linha.', REG, [T_MQP, T_IMP, T_PER, T_PRE, T_FUT, T_FUP], 'per'); }
+};
+
+// ================= 18. VERBO 3: SUBJUNTIVO E IMPERATIVO =================
+// [frase, certa, [[errada, por quê]], passos, nível, para lembrar]
+const comp = (l, abre = 'O que completa a frase?') => l.map(([f, ...r]) => [`${abre}<br>${f.replace('___', '<b>____</b>')}`, ...r]);
+const SUBJ = comp([
+  ['Quero que você ___ comigo. (cantar)', 'cante', [['canta', 'Canta conta um fato. Depois de "quero que" vem um desejo.'], ['cantar', 'Depois de "que você" o verbo muda.'], ['cantasse', 'Com "quero", no presente, o par é "cante". "Cantasse" iria com "queria".']], ['"Quero que" mostra desejo.', 'Subjuntivo presente: que você <mark>cante</mark>.'], 1],
+  ['Tomara que não ___ amanhã. (chover)', 'chova', [['chove', 'Chove conta um fato.'], ['choveu', 'Choveu é passado.'], ['chover', 'Depois de "tomara que", o verbo muda.']], ['"Tomara que" mostra desejo.', 'Subjuntivo: <mark>chova</mark>.'], 1],
+  ['Se eu ___ asas, voaria. (ter)', 'tivesse', [['tinha', 'Tinha conta como as coisas eram. Aqui é uma suposição.'], ['tiver', 'Tiver vai com o futuro: "se eu tiver, voarei".'], ['teria', 'Teria é o resultado, e não a condição.']], ['Não tenho asas: é imaginação.', 'O par é "se tivesse… voaria".'], 1],
+  ['Talvez ela ___ hoje. (voltar)', 'volte', [['volta', 'Volta conta um fato. "Talvez" mostra dúvida.'], ['voltará', 'Voltará dá como certo.'], ['voltou', 'Voltou é passado.']], ['"Talvez" antes do verbo pede o subjuntivo.', 'Que ela <mark>volte</mark>.'], 1],
+  ['Quando você ___ do trabalho, me avise. (chegar)', 'chegar', [['chega', 'Chega conta um costume. Aqui é algo que pode acontecer no futuro.'], ['chegue', 'Chegue vai com "que": "quero que você chegue".'], ['chegasse', 'Chegasse vai com "avisaria".']], ['"Quando", falando do futuro.', 'Subjuntivo futuro: quando você <mark>chegar</mark>.'], 1],
+  ['Embora ___ tarde, ele saiu. (ser)', 'fosse', [['era', 'Embora pede o subjuntivo.'], ['é', 'Embora pede o subjuntivo.'], ['for', 'For vai com o futuro.']], ['"Embora" pede o subjuntivo.', 'Como "saiu" é passado: <mark>fosse</mark>.'], 2],
+  ['Se nós ___ mais tempo, viajaríamos. (ter)', 'tivéssemos', [['tínhamos', 'É uma suposição: pede o subjuntivo.'], ['teríamos', 'Teríamos é o resultado, e não a condição.'], ['tivermos', 'Tivermos vai com "viajaremos".']], ['O resultado é "viajaríamos".', 'A condição combina: se <mark>tivéssemos</mark>.'], 2],
+  ['Se ele ___ cedo, sairemos juntos. (chegar)', 'chegar', [['chegasse', 'Chegasse vai com "sairíamos".'], ['chegue', 'Chegue vai com "que", e não com "se".'], ['chegará', 'Depois de "se", com esse sentido, não se usa o futuro em -rá.']], ['O resultado é "sairemos": futuro.', 'A condição: se ele <mark>chegar</mark>.'], 2],
+  ['É preciso que todos ___ a ficha. (assinar)', 'assinem', [['assinam', 'Assinam conta um fato. Aqui é uma necessidade.'], ['assinarem', 'Assinarem iria sem o "que": "é preciso todos assinarem".'], ['assinaram', 'Assinaram é passado.']], ['"É preciso que" pede o subjuntivo.', 'Que todos <mark>assinem</mark>.'], 2],
+  ['Ela pediu que nós ___ em silêncio. (ficar)', 'ficássemos', [['ficamos', 'Ficamos conta um fato. Aqui é um pedido.'], ['ficaríamos', 'Depois de "pediu que" vem o subjuntivo.'], ['ficarmos', 'Ficarmos iria com "para": "pediu para ficarmos".']], ['"Pediu que" traz a vontade dela.', 'Como "pediu" é passado: <mark>ficássemos</mark>.'], 3],
+  ['Procuro alguém que ___ dirigir. (saber)', 'saiba', [['sabe', 'Sabe serviria se eu já conhecesse a pessoa: "conheço alguém que sabe".'], ['saber', 'Depois de "que", o verbo muda.'], ['soubesse', 'Soubesse iria com "procurava".']], ['Ainda não sei quem é: é uma possibilidade.', 'Subjuntivo: alguém que <mark>saiba</mark>.'], 3],
+  ['Duvido que eles ___ isso. (dizer)', 'digam', [['dizem', 'Dizem conta um fato. "Duvido" mostra dúvida.'], ['dirão', 'Dirão dá como certo.'], ['disserem', 'Disserem vai com "se" ou "quando".']], ['"Duvido que" pede o subjuntivo.', 'Eu digo, que eles <mark>digam</mark>.'], 3],
+  ['Caso você ___ tempo, passe aqui. (ter)', 'tenha', [['tiver', 'Tiver vai com "se": "se você tiver tempo".'], ['tem', 'Tem conta um fato. "Caso" mostra possibilidade.'], ['terá', 'Terá dá como certo.']], ['"Caso" vai com o presente do subjuntivo.', 'Caso você <mark>tenha</mark>; se você tiver.'], 3, 'caso tenha, se tiver.']
+]);
+const IMPV = comp([
+  ['___ a luz, por favor. (apagar)', 'Apague', [['Apaga', 'É a forma de "tu". Na escrita formal, com "você", muda.'], ['Apagar', 'É o infinitivo, o nome do verbo.'], ['Apagou', 'Conta um fato passado.']], ['Com "você", o imperativo vem do subjuntivo: que você apague.', '<mark>Apague</mark>.'], 1],
+  ['___ com atenção. (ler)', 'Leia', [['Lê', 'É a forma de "tu". Com "você", na escrita formal, muda.'], ['Leu', 'Conta um fato passado.'], ['Lia', 'Conta um costume do passado.']], ['Que você leia.', '<mark>Leia</mark>.'], 1],
+  ['Não ___ na grama. (pisar)', 'pise', [['pisa', 'Com "não", a forma vem sempre do subjuntivo.'], ['pisou', 'Conta um fato passado.'], ['pisava', 'Conta um costume do passado.']], ['Que você não pise.', 'Não <mark>pise</mark>.'], 1],
+  ['___ o formulário inteiro. (preencher)', 'Preencha', [['Preenche', 'É a forma de "tu". Com "você", na escrita formal, muda.'], ['Preencheu', 'Conta um fato passado.'], ['Preenchia', 'Conta um costume do passado.']], ['Que você preencha.', '<mark>Preencha</mark>.'], 2],
+  ['Não ___ a porta aberta. (deixar)', 'deixe', [['deixa', 'Com "não", a forma vem sempre do subjuntivo.'], ['deixou', 'Conta um fato passado.'], ['deixasse', 'Não serve para pedir direto.']], ['Que você não deixe.', 'Não <mark>deixe</mark>.'], 2],
+  ['___ aqui um instante. (vir)', 'Venha', [['Vem', 'É a forma de "tu". Com "você", na escrita formal, muda.'], ['Vir', 'É o infinitivo.'], ['Veio', 'Conta um fato passado.']], ['Que você venha.', '<mark>Venha</mark>.'], 2],
+  ['___ a mesa, por favor. (pôr)', 'Ponha', [['Põe', 'É a forma de "tu". Com "você", na escrita formal, muda.'], ['Pôs', 'Conta um fato passado.'], ['Puser', 'Vai com "se" ou "quando".']], ['Eu ponho, que você ponha.', '<mark>Ponha</mark>.'], 3],
+  ['___ gentil com todos. (ser)', 'Seja', [['Seje', 'Essa forma não se usa. O certo é "seja".'], ['Sê', 'É a forma de "tu".'], ['É', 'Conta um fato.']], ['Que você seja.', '<mark>Seja</mark>.'], 3],
+  ['___ a verdade. (dizer)', 'Diga', [['Diz', 'É a forma de "tu". Com "você", na escrita formal, muda.'], ['Disser', 'Vai com "se" ou "quando".'], ['Disse', 'Conta um fato passado.']], ['Eu digo, que você diga.', '<mark>Diga</mark>.'], 3]
+], 'Trate a pessoa por <b>você</b>, na escrita formal. O que completa a frase?');
+const verbo3 = {
+  id: 'verbo3', nome: 'Verbo 3: subjuntivo e imperativo',
+  texto: `<h3>Comece aqui: o bilhete na geladeira</h3>
+    <p>"Filho, <b>compre</b> pão. Se <b>chover</b>, <b>leve</b> o guarda-chuva. Espero que você não se <b>esqueça</b>!"</p>
+    <p>Nada disso aconteceu ainda. O bilhete não conta fatos: ele pede, supõe e deseja. Para isso existem dois modos: o <b>subjuntivo</b> e o <b>imperativo</b>.</p>
+    <h3>1. Fato ou possibilidade?</h3>
+    ${linhas([['Sei que ele <b>vem</b>.', 'dou como certo: indicativo'], ['Espero que ele <b>venha</b>.', 'é a minha vontade: subjuntivo'], ['Talvez ele <b>venha</b>.', 'não tenho certeza: subjuntivo']])}
+    <p>O subjuntivo quase sempre vem <b>preso a outra parte da frase</b>: quero que, espero que, talvez, se, quando, embora.</p>
+    <h3>2. Os três tempos do subjuntivo</h3>
+    <p>Cada um tem uma palavra que ajuda a achar a forma:</p>
+    ${tab(['Tempo', 'Palavra de apoio', 'Cantar, vender'], [['<b>Presente</b>', '<b>que</b>', 'que eu cant<b>e</b>, que eu vend<b>a</b>'], ['<b>Pretérito imperfeito</b>', '<b>se</b>', 'se eu canta<b>sse</b>, se eu vende<b>sse</b>'], ['<b>Futuro</b>', '<b>quando</b>', 'quando eu canta<b>r</b>, quando eu vende<b>r</b>']])}
+    <p>No presente, a vogal do fim se inverte: verbo em -ar fica com <b>e</b> (cante); verbo em -er e -ir fica com <b>a</b> (venda, parta).</p>
+    <h3>3. Os pares que andam juntos</h3>
+    <p>As duas partes da frase precisam combinar:</p>
+    ${linhas([['Se eu <b>pudesse</b>, eu <b>iria</b>.', '-sse com -ria: não posso, é imaginação'], ['Se eu <b>puder</b>, eu <b>irei</b>.', 'futuro com futuro: ainda é possível'], ['Quero que você <b>venha</b>.', 'presente com presente'], ['Queria que você <b>viesse</b>.', 'passado com passado']])}
+    <p>Por isso não combina dizer "se eu poderia, eu iria": o <b>-ria</b> fica na parte do resultado, e não na do "se".</p>
+    <h3>4. "Caso" e "se"</h3>
+    ${linhas([['<b>Se</b> você <b>tiver</b> tempo…', 'com "se": tiver'], ['<b>Caso</b> você <b>tenha</b> tempo…', 'com "caso": tenha']])}
+    <h3>5. O imperativo: pedir, mandar, aconselhar</h3>
+    <p>Ele fala direto com alguém. Por isso não existe imperativo para "eu".</p>
+    ${tab(['Com quem falo', 'Faça', 'Não faça'], [['<b>tu</b>', 'canta', 'não cantes'], ['<b>você</b>', 'cante', 'não cante'], ['<b>nós</b>', 'cantemos', 'não cantemos'], ['<b>vós</b>', 'cantai', 'não canteis'], ['<b>vocês</b>', 'cantem', 'não cantem']])}
+    <p>De onde vêm essas formas?</p>
+    ${linhas([['tu cantas: <b>canta</b> tu', 'tu e vós: presente do indicativo, sem o s final'], ['que você cante: <b>cante</b>', 'você, nós e vocês: iguais ao subjuntivo'], ['que tu não cantes: <b>não cantes</b>', 'com "não": tudo igual ao subjuntivo']])}
+    <p>Só o verbo <b>ser</b> foge: <b>sê</b> tu, <b>sede</b> vós.</p>
+    <h3>6. "Fala" ou "fale"?</h3>
+    <p>Na conversa, em boa parte do Brasil se diz "<b>fala</b> mais alto", mesmo tratando a pessoa por "você". É o uso do dia a dia. Na <b>escrita formal</b>, a regra tradicional pede: com você, <b>fale</b>; com tu, <b>fala</b>.</p>
+    <h3>7. Cuidado com "seje" e "esteje"</h3>
+    <p>Essas formas não se usam. O certo é <b>seja</b> e <b>esteja</b>: "Seja bem-vindo", "Espero que esteja bem".</p>
+    ${resumo('subjuntivo é o modo da dúvida, do desejo e da possibilidade: que eu cante, se eu cantasse, quando eu cantar. Combine os pares: se pudesse, iria; se puder, irei. Imperativo pede e aconselha: com você, cante; com não, sempre a forma do subjuntivo.')}`,
+  banco: [
+    [1, 'Qual frase mostra um <b>desejo</b>?', 'Espero que o ônibus chegue logo.', [['O ônibus chega às sete.', 'Conta um fato.'], ['O ônibus chegou.', 'Conta um fato passado.'], ['O ônibus chegará às sete.', 'Dá como certo que vai chegar.']], ['"Espero que" mostra a vontade de quem fala.', 'O verbo muda: chega vira <mark>chegue</mark>.']],
+    [1, 'Qual frase dá um <b>conselho</b>?', 'Descanse um pouco.', [['Ele descansa um pouco.', 'Conta um fato.'], ['Ele descansou um pouco.', 'Conta um fato passado.'], ['Talvez ele descanse um pouco.', 'Mostra dúvida.']], ['Fala direto com alguém e aconselha.', 'Imperativo: descanse.']],
+    ce(1, 'Não existe imperativo para <b>eu</b>.', true, ['O imperativo fala com outra pessoa: peço, mando, aconselho.', 'Por isso ele não tem a forma de "eu".']),
+    [2, 'Qual frase está certa?', 'Se eu ganhasse na loteria, compraria uma casa.', [['Se eu ganharia na loteria, compraria uma casa.', 'O -ria fica só no resultado. Depois de "se": ganhasse.'], ['Se eu ganhasse na loteria, comprarei uma casa.', 'Ganhasse combina com compraria.'], ['Se eu ganhava na loteria, comprarei uma casa.', 'As duas partes não combinam.']], ['A parte do "se" leva -sse: ganhasse.', 'A do resultado leva -ria: compraria.'], 'se eu -sse, eu -ria.'],
+    [2, 'Passe para o negativo, tratando por <b>tu</b>: <b>Canta mais alto.</b>', 'Não cantes mais alto.', [['Não canta mais alto.', 'Na escrita formal, com "não", a forma vem do subjuntivo.'], ['Não cantas mais alto.', 'Isso conta um fato: "tu não cantas".'], ['Não cantai mais alto.', 'Cantai é de "vós", e só sem o "não".']], ['Com "não", tudo vem do subjuntivo.', 'Que tu não cantes: não <mark>cantes</mark>.']],
+    ce(2, 'O certo é <b>Espero que você seje feliz</b>.', false, ['A forma "seje" não se usa.', 'O certo: espero que você <mark>seja</mark> feliz.', 'O mesmo vale para "esteja".'], 'seja e esteja, sempre com a.'),
+    [2, 'Qual é a diferença entre <b>Se ele vier, eu fico</b> e <b>Se ele viesse, eu ficaria</b>?', 'Na primeira é possível que ele venha; na segunda é mais uma suposição', [['Nenhuma: as duas dizem o mesmo', 'O tempo do verbo muda a chance de acontecer.'], ['Na primeira ele já veio; na segunda, não', 'Na primeira ele ainda não veio.'], ['Na primeira é uma ordem; na segunda, um pedido', 'Nenhuma das duas pede nada.']], ['Vier e fico: algo aberto, que pode acontecer.', 'Viesse e ficaria: imaginação, algo pouco provável.']],
+    [3, 'Em qual frase <b>cantar</b> está no futuro do subjuntivo?', 'Quando ela cantar, preste atenção.', [['Ela gosta de cantar.', 'É o infinitivo, o nome da ação.'], ['Cantar faz bem.', 'É o infinitivo, usado como nome.'], ['Ela vai cantar agora.', 'É o infinitivo, junto de "vai".']], ['Troque por fazer, que muda: "quando ela <mark>fizer</mark>".', 'Nas outras ficaria "fazer": gosta de fazer, fazer faz bem, vai fazer.'], 'troque por fazer: se der "fizer", é futuro do subjuntivo.'],
+    [3, 'Qual frase mistura <b>tu</b> e <b>você</b>, segundo a regra da escrita formal?', 'Você está cansado; descansa um pouco.', [['Você está cansado; descanse um pouco.', 'Você e descanse combinam.'], ['Tu estás cansado; descansa um pouco.', 'Tu e descansa combinam.'], ['Vocês estão cansados; descansem um pouco.', 'Vocês e descansem combinam.']], ['Descansa é o imperativo de "tu".', 'Com "você", na escrita formal: descanse. Na conversa, essa mistura é muito comum.']],
+    [3, 'Complete: <b>Ela queria que nós ____ mais cedo.</b>', 'saíssemos', [['saímos', 'Conta um fato, e aqui é um desejo.'], ['saiamos', 'Vai com "quer": "ela quer que nós saiamos".'], ['sairíamos', 'Depois de "queria que" vem o subjuntivo.']], ['Queria: passado.', 'O par é o imperfeito do subjuntivo: <mark>saíssemos</mark>.'], 'quer que saiamos; queria que saíssemos.']
+  ],
+  geradores: [deLista(SUBJ), deLista(IMPV)],
+  extra(el) { PT.cena(el, 'Um fato, três intenções', 'Toque em cada intenção e veja o verbo mudar.', CENA_MODO); }
+};
+
+// ================= 19. VERBO 4: INFINITIVO, GERÚNDIO E PARTICÍPIO =================
+const NFN = { inf: 'Infinitivo', ger: 'Gerúndio', par: 'Particípio' }, IFN = { inf: 'é o nome do verbo, com final -r.', ger: 'mostra a ação em andamento, com final -ndo.', par: 'mostra a ação já feita, quase sempre com final -do.' };
+const TFN = [
+  ['Preciso <b>dormir</b>.', 'inf', 'Termina em -r: é o nome da ação.', 1], ['Ela está <b>lendo</b>.', 'ger', 'Termina em -ndo: a ação está acontecendo.', 1], ['A porta foi <b>fechada</b>.', 'par', 'Termina em -da: a ação já foi feita.', 1], ['Saiu <b>correndo</b>.', 'ger', 'Termina em -ndo.', 1], ['Quero <b>viajar</b>.', 'inf', 'Termina em -r.', 1], ['Eu tinha <b>almoçado</b>.', 'par', 'Termina em -do: a ação já tinha acontecido.', 1],
+  ['<b>Nadar</b> faz bem.', 'inf', 'Aqui o verbo vale por um nome: a natação.', 2], ['O bolo está <b>feito</b>.', 'par', 'É o particípio de fazer. Não termina em -do, mas mostra algo pronto.', 2], ['Vi um gato <b>dormindo</b>.', 'ger', 'Termina em -ndo: a ação estava em andamento.', 2], ['Roupa <b>lavada</b> seca rápido.', 'par', 'A ação já foi feita, e a palavra diz como está a roupa.', 2], ['É hora de <b>pôr</b> a mesa.', 'inf', 'É o nome do verbo pôr.', 2], ['A noite vem <b>chegando</b>.', 'ger', 'Termina em -ndo: acontece aos poucos.', 2],
+  ['Ela já tinha <b>visto</b> o filme.', 'par', 'É o particípio de ver.', 3], ['Fez tudo para nós <b>ganharmos</b>.', 'inf', 'É o infinitivo que muda com a pessoa: ganhar, com "nós".', 3], ['<b>Chegando</b> do trabalho, descansou.', 'ger', 'Termina em -ndo. Aqui mostra quando.', 3], ['Ele tinha <b>vindo</b> de ônibus.', 'par', 'É o particípio de vir. É igual ao gerúndio, mas depois de "tinha" vem particípio: "tinha chegado".', 3], ['Ele vinha <b>vindo</b> devagar.', 'ger', 'Depois de "vinha", a ação está em andamento: "vinha andando".', 3], ['O recado foi <b>escrito</b> à mão.', 'par', 'É o particípio de escrever.', 3]
+];
+const DUPLO = comp([
+  ['Eu já tinha ___ a carta. (abrir)', 'aberto', [['abrido', 'Abrir só tem um particípio: aberto.'], ['abrindo', 'É gerúndio. Depois de "tinha" vem o particípio.'], ['abrir', 'É infinitivo.']], ['Abrir tem um só particípio.', 'Tinha <mark>aberto</mark>, foi aberto.'], 1],
+  ['Ela tinha ___ um bilhete. (escrever)', 'escrito', [['escrevido', 'Escrever só tem um particípio: escrito.'], ['escrevendo', 'É gerúndio. Depois de "tinha" vem o particípio.'], ['escreveu', 'Conta um fato passado, sem o "tinha".']], ['Escrever tem um só particípio.', 'Tinha <mark>escrito</mark>.'], 1],
+  ['O almoço já foi ___. (fazer)', 'feito', [['fazido', 'Fazer só tem um particípio: feito.'], ['fazendo', 'É gerúndio. Depois de "foi" vem o particípio.'], ['fez', 'Conta um fato, sem o "foi".']], ['Fazer tem um só particípio.', 'Foi <mark>feito</mark>, tinha feito.'], 1],
+  ['O trem já tinha ___. (chegar)', 'chegado', [['chego', 'Chego é de "eu chego". O particípio é só chegado.'], ['chegando', 'É gerúndio.'], ['chegou', 'Conta um fato, sem o "tinha".']], ['Chegar só tem a forma em -do.', 'Tinha <mark>chegado</mark>.'], 1, 'tinha chegado. "Tinha chego" não se usa.'],
+  ['Ela tinha ___ o bolo. (trazer)', 'trazido', [['trago', 'Trago é de "eu trago". O particípio é só trazido.'], ['trouxe', 'Conta um fato, sem o "tinha".'], ['trazendo', 'É gerúndio.']], ['Trazer só tem a forma em -do.', 'Tinha <mark>trazido</mark>.'], 2],
+  ['A luz foi ___ às seis. (acender)', 'acesa', [['acendida', 'Com "foi", o recomendado é a forma curta.'], ['acendeu', 'Conta um fato, sem o "foi".'], ['acendendo', 'É gerúndio.']], ['Acender tem duas formas: acendido e aceso.', 'Com ser e estar, a curta: foi <mark>acesa</mark>.'], 2, 'ter e haver, a longa; ser e estar, a curta.'],
+  ['Alguém tinha ___ a luz. (acender)', 'acendido', [['aceso', 'Com "tinha", o recomendado é a forma longa.'], ['acendeu', 'Conta um fato, sem o "tinha".'], ['acendendo', 'É gerúndio.']], ['Acender tem duas formas: acendido e aceso.', 'Com ter e haver, a longa: tinha <mark>acendido</mark>.'], 2, 'ter e haver, a longa; ser e estar, a curta.'],
+  ['O pacote foi ___ ontem. (entregar)', 'entregue', [['entregado', 'Com "foi", o recomendado é a forma curta.'], ['entregou', 'Conta um fato, sem o "foi".'], ['entregando', 'É gerúndio.']], ['Entregar tem duas formas: entregado e entregue.', 'Com ser e estar, a curta: foi <mark>entregue</mark>.'], 2],
+  ['O carteiro já havia ___ o pacote. (entregar)', 'entregado', [['entregue', 'Com "havia", o recomendado é a forma longa.'], ['entregou', 'Conta um fato, sem o "havia".'], ['entregando', 'É gerúndio.']], ['Entregar tem duas formas: entregado e entregue.', 'Com ter e haver, a longa: havia <mark>entregado</mark>.'], 3],
+  ['O texto está ___ em azul. (imprimir)', 'impresso', [['imprimido', 'Com "está", o recomendado é a forma curta.'], ['imprimiu', 'Conta um fato, sem o "está".'], ['imprimir', 'É infinitivo.']], ['Imprimir tem duas formas: imprimido e impresso.', 'Com ser e estar, a curta: está <mark>impresso</mark>.'], 3],
+  ['Ela tinha ___ dez cópias. (imprimir)', 'imprimido', [['impresso', 'Com "tinha", o recomendado é a forma longa.'], ['imprimiu', 'Conta um fato, sem o "tinha".'], ['imprimindo', 'É gerúndio.']], ['Imprimir tem duas formas: imprimido e impresso.', 'Com ter e haver, a longa: tinha <mark>imprimido</mark>.'], 3],
+  ['O jogo foi ___ por causa da chuva. (suspender)', 'suspenso', [['suspendido', 'Com "foi", o recomendado é a forma curta.'], ['suspendeu', 'Conta um fato, sem o "foi".'], ['suspendendo', 'É gerúndio.']], ['Suspender tem duas formas: suspendido e suspenso.', 'Com ser e estar, a curta: foi <mark>suspenso</mark>.'], 3]
+]);
+const verbo4 = {
+  id: 'verbo4', nome: 'Verbo 4: infinitivo, gerúndio e particípio',
+  texto: `<h3>Comece aqui: três fotos do mesmo bolo</h3>
+    ${linhas([['Vou <b>assar</b> o bolo.', 'a ação, só pelo nome'], ['O bolo está <b>assando</b>.', 'a ação está acontecendo'], ['O bolo está <b>assado</b>.', 'a ação terminou: ficou o resultado']])}
+    <p>Essas três formas não dizem sozinhas <b>quem</b> nem <b>quando</b>. "Assando": quem? Ontem? Hoje? Falta outra palavra para contar. Elas se chamam <b>formas nominais</b>, porque às vezes fazem o papel de um nome.</p>
+    ${tab(['Forma', 'Final', 'Mostra'], [['<b>Infinitivo</b>', '-r', 'o nome da ação: assar'], ['<b>Gerúndio</b>', '-ndo', 'em andamento: assando'], ['<b>Particípio</b>', '-do (quase sempre)', 'já feito: assado']])}
+    <h3>1. Quando fazem papel de nome</h3>
+    ${linhas([['<b>Nadar</b> faz bem.', 'como "a natação": vale por um substantivo'], ['roupa <b>lavada</b>', 'diz como está a roupa: vale por um adjetivo'], ['Saiu <b>correndo</b>.', 'mostra como saiu: vale por um advérbio']])}
+    <h3>2. Dois verbos trabalhando juntos</h3>
+    <p>Muitas vezes, dois verbos valem por um. O primeiro ajuda e muda com a pessoa. O segundo guarda o sentido e fica em uma dessas três formas:</p>
+    ${linhas([['Eu <b>vou viajar</b>. Nós <b>vamos viajar</b>.', 'vou, vamos: o auxiliar muda'], ['Ela <b>está dormindo</b>.', 'auxiliar + gerúndio'], ['Eles <b>tinham saído</b>.', 'auxiliar + particípio']])}
+    <p>Esse conjunto é a <b>locução verbal</b>. O verbo que ajuda é o <b>auxiliar</b>; o que guarda o sentido é o <b>principal</b>.</p>
+    <p>Por isso se diz "ele vai <b>vir</b>", e não "ele vai vim": depois de "vai" vem o infinitivo. "Vim" é de "eu vim ontem".</p>
+    <h3>3. O infinitivo que muda</h3>
+    <p>O infinitivo também pode mostrar a pessoa. É o <b>infinitivo pessoal</b>:</p>
+    ${linhas([['É hora de <b>sair</b>.', 'vale para qualquer um: impessoal'], ['É hora de nós <b>sairmos</b>.', 'aparece quem: nós'], ['Trouxe pão para eles <b>comerem</b>.', 'aparece quem: eles']])}
+    <p>Na locução, porém, o segundo verbo não muda: "eles <b>vão sair</b>", e não "vão saírem".</p>
+    <h3>4. Particípios que não terminam em -do</h3>
+    ${tab(['Verbo', 'Particípio'], [['abrir, cobrir', '<b>aberto, coberto</b>'], ['dizer, fazer', '<b>dito, feito</b>'], ['escrever, ver', '<b>escrito, visto</b>'], ['pôr, vir', '<b>posto, vindo</b>']])}
+    <p>Esses só têm uma forma. "Abrido" e "escrevido" não se usam.</p>
+    <h3>5. Verbos com dois particípios</h3>
+    <p>Alguns têm uma forma longa e uma curta. O verbo que vem antes ajuda a escolher:</p>
+    ${tab(['Verbo', 'Com ter e haver', 'Com ser e estar'], [['acender', 'tinha acend<b>ido</b>', 'foi <b>aceso</b>'], ['entregar', 'tinha entreg<b>ado</b>', 'foi <b>entregue</b>'], ['imprimir', 'tinha imprim<b>ido</b>', 'foi <b>impresso</b>'], ['suspender', 'tinha suspend<b>ido</b>', 'foi <b>suspenso</b>']])}
+    <p>É a escolha recomendada, mas não é rígida em todos os verbos. Com <b>ganhar, gastar</b> e <b>pagar</b>, a forma curta é a preferida hoje em qualquer caso: tinha <b>ganho</b>, tinha <b>gasto</b>, tinha <b>pago</b>.</p>
+    <h3>6. "Tinha chego"?</h3>
+    <p>Não. <b>Chegar</b> e <b>trazer</b> só têm a forma em -do: tinha <b>chegado</b>, tinha <b>trazido</b>. "Chego" e "trago" são do presente: eu chego, eu trago.</p>
+    <h3>7. O gerúndio e o exagero</h3>
+    ${linhas([['<b>Estou enviando</b> o arquivo.', 'certo: acontece agora'], ['Vou <b>estar enviando</b> o arquivo.', 'exagero: basta "vou enviar"']])}
+    <p>O gerúndio não é errado. O que se evita é usá-lo para uma ação simples, que não vai se estender.</p>
+    ${resumo('infinitivo (-r) dá nome à ação; gerúndio (-ndo) mostra andamento; particípio (-do) mostra o que já foi feito. Na locução, o primeiro verbo muda e o segundo fica parado: vai vir, vão sair. Com dois particípios: ter e haver, a longa; ser e estar, a curta. Tinha chegado, tinha trazido.')}`,
+  banco: [
+    [1, 'Qual palavra mostra uma ação <b>em andamento</b>?', 'pintando', [['pintar', 'É o nome da ação: infinitivo.'], ['pintado', 'Mostra a ação já feita: particípio.'], ['pintor', 'É o nome de quem pinta: substantivo.']], ['Procure o final -ndo.', 'Pinta<mark>ndo</mark>: gerúndio.']],
+    [1, 'Em <b>Nós vamos comprar pão</b>, quais palavras formam a locução verbal?', 'vamos comprar', [['nós vamos', 'Nós é pronome: mostra quem.'], ['comprar pão', 'Pão é nome: substantivo.'], ['nós comprar', 'Nós não é verbo.']], ['Vamos: auxiliar, muda com a pessoa.', 'Comprar: principal, guarda o sentido.']],
+    ce(1, 'O certo é <b>Ela vai vim amanhã</b>.', false, ['Depois de "vai" vem o infinitivo: vai comer, vai sair.', 'O infinitivo é vir: ela vai <mark>vir</mark>.', '"Vim" é de "eu vim ontem".'], 'vai vir, como vai sair.'),
+    [2, 'Em <b>Cantar alegra a casa</b>, a palavra <b>cantar</b> faz papel de…', 'nome, como "o canto"', [['qualidade, como "alegre"', 'Ela não diz como é algo.'], ['pedido, como "cante"', 'Ninguém está pedindo nada.'], ['tempo, como "ontem"', 'Ela não mostra quando.']], ['O que alegra a casa? Cantar.', 'Troque: "o canto alegra a casa". Vale por um nome.']],
+    [2, 'Qual frase está certa?', 'Eles vão viajar cedo.', [['Eles vão viajarem cedo.', 'Na locução, só o primeiro verbo muda.'], ['Eles vai viajarem cedo.', 'Quem muda é o auxiliar: vão.'], ['Eles vão viajando cedo amanhã.', 'Para o futuro simples, o segundo verbo fica no infinitivo.']], ['O auxiliar já mostra "eles": <mark>vão</mark>.', 'O principal fica parado: viajar.']],
+    ce(2, 'O particípio de <b>pôr</b> é <b>posto</b>.', true, ['A mesa foi posta, o livro foi posto.', 'Os derivados seguem: compor, composto; propor, proposto.']),
+    [2, 'Qual é a melhor forma para uma mensagem simples de trabalho?', 'Vou enviar o relatório hoje.', [['Vou estar enviando o relatório hoje.', 'Enviar é uma ação rápida: o gerúndio aqui só alonga.'], ['Vou estar podendo enviar o relatório hoje.', 'Três verbos para dizer um só.']], ['A ação é uma só e não se estende.', 'Basta "vou enviar" ou "enviarei".']],
+    [3, 'Qual frase segue a escolha recomendada?', 'O fiscal tinha suspendido a obra.', [['O fiscal tinha suspenso a obra.', 'Com ter, o recomendado é a forma longa: suspendido.'], ['A obra foi suspendida pelo fiscal.', 'Com ser, o recomendado é a forma curta: suspensa.'], ['A obra está suspendida.', 'Com estar, o recomendado é a forma curta: suspensa.']], ['Ter e haver: a forma longa.', 'Tinha <mark>suspendido</mark>; foi suspensa.'], 'ter e haver, a longa; ser e estar, a curta.'],
+    [3, 'Em <b>Deixei a chave para vocês ____</b>, qual forma de <b>entrar</b> completa?', 'entrarem', [['entrar', 'O "vocês" aparece logo antes: o infinitivo pessoal mostra isso.'], ['entrem', 'Iria com "que": "para que vocês entrem".'], ['entraram', 'Conta um fato passado.']], ['Quem vai entrar? Vocês.', 'Infinitivo pessoal: para vocês <mark>entrarem</mark>.'], 'para entrarem; para que entrem.'],
+    [3, 'Em <b>As janelas estão abertas</b> e <b>Elas tinham aberto as janelas</b>, por que uma muda e a outra não?', 'Porque com "estar" o particípio acompanha o nome, e com "ter" ele fica parado', [['Porque a segunda está errada', 'As duas estão certas.'], ['Porque abrir tem dois particípios', 'Tem um só: aberto. Abertas é o plural feminino dele.'], ['Porque a primeira está no futuro', 'As duas não falam de futuro.']], ['Estão abertas: diz como estão as janelas, e por isso varia.', 'Tinham aberto: faz parte da locução com "ter", e não varia.']]
+  ],
+  geradores: [deTipo(TFN, NFN, IFN, 'Em que forma está o verbo destacado?'), deLista(DUPLO)],
+  extra(el) { PT.classificar(el, 'Nome, andamento ou resultado?', ['Infinitivo', 'Gerúndio', 'Particípio'], TFN.map(([f, c, por]) => [f, ['inf', 'ger', 'par'].indexOf(c), por])); }
+};
+
+// ================= 20. VERBO 5: REGULARES E IRREGULARES =================
+const IRRQ = comp([
+  ['Eu não ___ nesta mala. (caber)', 'caibo', [['cabo', 'O verbo caber muda no "eu": caibo.'], ['cabi', 'Essa forma não se usa.'], ['couber', 'Vai com "se" ou "quando".']], ['Caber é irregular: o miolo muda no "eu".', 'Eu <mark>caibo</mark>, ele cabe.'], 1],
+  ['Ontem eu ___ o café. (fazer)', 'fiz', [['fazi', 'Fazer é irregular: o passado é fiz.'], ['fez', 'Fez é de "ele".'], ['faço', 'É presente.']], ['Eu fiz, ele fez.', 'O miolo mudou: faz- virou <mark>fiz</mark>.'], 1, 'eu fiz, ele fez.'],
+  ['Ela ___ um bolo para a festa. (trazer)', 'trouxe', [['truxe', 'A forma certa é trouxe, com "ou".'], ['trouce', 'O som é de s, mas a letra é x.'], ['trazeu', 'Trazer é irregular: o passado é trouxe.']], ['Trazer: trouxe, trouxeram, trouxer.', 'Sempre com x.'], 1],
+  ['Ele não ___ sobremesa. (querer)', 'quis', [['quiz', 'Querer não tem z no nome, e o passado leva s: quis.'], ['quereu', 'Querer é irregular: o passado é quis.'], ['quiser', 'Vai com "se" ou "quando".']], ['Querer: quis, quiseram, quisesse.', 'Sempre com <mark>s</mark>.'], 1],
+  ['Eles ___ dois filhos. (ter)', 'têm', [['tem', 'Sem acento é "ele tem".'], ['teem', 'Essa grafia não se usa com ter. Quem dobra o e é ver: veem.'], ['tém', 'O acento é circunflexo.']], ['Ele tem, eles t<mark>ê</mark>m.', 'O acento mostra o plural.'], 2, 'ele tem, eles têm; ele vê, eles veem.'],
+  ['Se eu ___ o Pedro, dou o recado. (ver)', 'vir', [['ver', 'O futuro do subjuntivo de ver é "vir".'], ['vier', 'Vier é do verbo vir: "se eu vier de ônibus".'], ['veria', 'Depois de "se" não vai a forma em -ria.']], ['Eles viram: tire o -am e fica <mark>vir</mark>.', 'Se eu vir: se eu enxergar, encontrar.'], 2, 'se eu vir (ver); se eu vier (vir).'],
+  ['Quando ela ___ aqui, avise. (vir)', 'vier', [['vir', 'Vir, nesse lugar, é do verbo ver: "quando ela vir o preço".'], ['vim', 'Vim é de "eu vim ontem".'], ['vem', 'Vem conta um costume. Aqui é algo futuro.']], ['Eles vieram: tire o -am e fica <mark>vier</mark>.', 'Quando ela vier: quando chegar.'], 2, 'se eu vir (ver); se eu vier (vir).'],
+  ['Se você ___ o casaco, não sentirá frio. (pôr)', 'puser', [['pôr', 'É o infinitivo. Aqui vai o futuro do subjuntivo.'], ['por', 'Sem acento é a preposição: "por aqui".'], ['pusesse', 'Vai com "não sentiria".']], ['Eles puseram: tire o -am e fica <mark>puser</mark>.', 'Se você puser.'], 2],
+  ['Quando ele ___ tempo, virá. (ter)', 'tiver', [['ter', 'É o infinitivo. Aqui vai o futuro do subjuntivo.'], ['tivesse', 'Vai com "viria".'], ['terá', 'Depois de "quando", com esse sentido, não se usa a forma em -rá.']], ['Eles tiveram: tire o -am e fica <mark>tiver</mark>.', 'Quando ele tiver.'], 2],
+  ['Se você ___ a calma, dará tudo certo. (manter)', 'mantiver', [['manter', 'Manter segue ter: se eu tiver, se eu mantiver.'], ['mantesse', 'Essa forma não se usa. Seria "mantivesse", com "daria".'], ['mantém', 'Mantém conta um fato.']], ['Manter é filho de ter.', 'Se tiver, se <mark>mantiver</mark>.'], 3, 'o filho segue o pai: ter, tiver; manter, mantiver.'],
+  ['O guarda ___ na briga. (intervir)', 'interveio', [['interviu', 'Intervir vem de vir, e não de ver: ele veio, ele interveio.'], ['intervim', 'Intervim é de "eu": eu vim, eu intervim.'], ['intervir', 'É o infinitivo.']], ['Intervir é filho de vir.', 'Ele veio, ele <mark>interveio</mark>.'], 3],
+  ['Quando ele ___ uma saída, votaremos. (propor)', 'propuser', [['propor', 'Propor segue pôr: quando puser, quando propuser.'], ['proporá', 'Depois de "quando", com esse sentido, não se usa a forma em -rá.'], ['propusesse', 'Vai com "votaríamos".']], ['Propor é filho de pôr.', 'Quando puser, quando <mark>propuser</mark>.'], 3],
+  ['A caixa ___ dois livros. (conter)', 'contém', [['contêm', 'Com circunflexo é o plural: as caixas contêm.'], ['contem', 'Sem acento é do verbo contar: "contem a história".'], ['conteu', 'Essa forma não se usa.']], ['Conter é filho de ter.', 'Singular com agudo: ela cont<mark>é</mark>m. Plural com circunflexo: elas contêm.'], 3],
+  ['Eu ___ barulho. (odiar)', 'odeio', [['odio', 'Odiar é um dos poucos em -iar que ganham e: odeio.'], ['odiu', 'Essa forma não se usa.'], ['odeia', 'Odeia é de "ele".']], ['A maioria em -iar é regular: eu copio, eu envio.', 'Odiar foge: eu od<mark>e</mark>io.'], 3]
+]);
+const REGIR = [
+  ['cantar', 0, 'Canto, cantei, cantarei: o miolo cant- não muda.'], ['fazer', 1, 'Faço, fiz, farei: o miolo muda.'], ['vender', 0, 'Vendo, vendi, venderei: o miolo vend- não muda.'], ['trazer', 1, 'Trago, trouxe, trarei: o miolo muda.'], ['dormir', 1, 'Durmo, mas dormes: o "o" vira "u" no "eu".'], ['partir', 0, 'Parto, parti, partirei: o miolo part- não muda.'], ['ir', 1, 'Vou, fui, irei: muda por completo.'], ['estudar', 0, 'Estudo, estudei, estudarei: o miolo não muda.'], ['caber', 1, 'Caibo, coube, caberei: o miolo muda.'], ['ficar', 0, 'Fico, fiquei: muda a letra (c, qu), mas o som é o mesmo. É regular.'], ['pedir', 1, 'Peço, mas pedes: o miolo muda no "eu".'], ['dançar', 0, 'Danço, dancei: muda a letra (ç, c), mas o som é o mesmo. É regular.']
+];
+const ehReg = nv => {
+  const k = REGIR.map((x, i) => [x, 1 + Math.floor(i / 4)]).filter(x => x[1] === nv), [w, t, por] = pick(k)[0], N = ['Regular', 'Irregular'];
+  return { nv, q: `O verbo ${b(w)} é regular ou irregular?`, certa: N[t], erradas: [[N[1 - t], t ? 'No regular o miolo não muda. Aqui ele muda.' : 'No irregular o som do miolo ou do final foge do modelo. Aqui não foge.']], passos: ['Diga o "eu" no presente, no passado e no futuro.', por, `É <mark>${N[t].toLowerCase()}</mark>.`], mac: 'quem decide é o som, e não a letra.' };
+};
+const verbo5 = {
+  id: 'verbo5', nome: 'Verbo 5: regulares e irregulares',
+  texto: `<h3>Comece aqui: por que a criança diz "eu fazi"</h3>
+    <p>Uma criança pequena diz: "Eu comi, eu bebi, eu <b>fazi</b>". Ela não ouviu "fazi" de ninguém. Descobriu sozinha uma regra e a aplicou em tudo.</p>
+    <p>A regra existe, e a criança a entendeu bem. Só que <b>fazer</b> não a segue. Os verbos que seguem o modelo são <b>regulares</b>; os que fogem são <b>irregulares</b>.</p>
+    <h3>1. Como saber</h3>
+    ${linhas([['<b>vend</b>o, <b>vend</b>i, <b>vend</b>erei', 'o miolo fica igual, e os finais são os do modelo: regular'], ['<b>faç</b>o, <b>fiz</b>, <b>far</b>ei', 'o miolo muda: irregular']])}
+    <p>Um teste rápido: diga o "eu" no presente e no passado. Se nenhum fugir do modelo, o verbo costuma ser regular.</p>
+    <p><b>Cuidado com a letra.</b> "Fico" e "fiquei" mudam a escrita, mas o som é o mesmo. Ficar é regular. Quem decide é o som.</p>
+    <p>Dois verbos mudam tanto que parecem outros: <b>ser</b> (sou, era, fui) e <b>ir</b> (vou, ia, fui). Chamam-se <b>anômalos</b>.</p>
+    <h3>2. O segredo: uma forma puxa a outra</h3>
+    <p>Você não precisa decorar tudo. Do passado com "eles" sai o futuro do subjuntivo. Basta tirar o <b>-am</b>:</p>
+    ${tab(['Verbo', 'Eles…', 'Se eu…'], [['fazer', 'fizer<s>am</s>', '<b>fizer</b>'], ['pôr', 'puser<s>am</s>', '<b>puser</b>'], ['ter', 'tiver<s>am</s>', '<b>tiver</b>'], ['trazer', 'trouxer<s>am</s>', '<b>trouxer</b>'], ['ver', 'vir<s>am</s>', '<b>vir</b>'], ['vir', 'vier<s>am</s>', '<b>vier</b>']])}
+    <p>E do "eu" do presente sai o presente do subjuntivo: eu <b>faç</b>o, que eu <b>faç</b>a; eu <b>ponh</b>o, que eu <b>ponh</b>a; eu <b>trag</b>o, que eu <b>trag</b>a.</p>
+    <h3>3. Ver e vir: o nó mais famoso</h3>
+    ${linhas([['Se eu <b>vir</b> a Ana, aviso.', 'verbo ver: se eu enxergar'], ['Se eu <b>vier</b> cedo, aviso.', 'verbo vir: se eu chegar']])}
+    <p>"Se eu ver" não se usa na escrita formal.</p>
+    <h3>4. O filho segue o pai</h3>
+    <p>Quem conhece um verbo conhece a família inteira:</p>
+    ${tab(['Pai', 'Filhos', 'Exemplo'], [['<b>ter</b>', 'manter, conter, obter', 'tiver, man<b>tiver</b>'], ['<b>pôr</b>', 'propor, compor, repor', 'puser, pro<b>puser</b>'], ['<b>ver</b>', 'prever, rever', 'viu, pre<b>viu</b>'], ['<b>vir</b>', 'intervir, convir', 'veio, inter<b>veio</b>']])}
+    <p>Como descobrir o pai? Diga o "eu": inter<b>venho</b>, então é de vir. Pre<b>vejo</b>, então é de ver.</p>
+    <h3>5. Tem, têm, vem, vêm, veem</h3>
+    ${tab(['Verbo', 'Ele', 'Eles'], [['ter', 'tem', 't<b>ê</b>m'], ['vir', 'vem', 'v<b>ê</b>m'], ['manter', 'mant<b>é</b>m', 'mant<b>ê</b>m'], ['ver', 'vê', 'v<b>ee</b>m']])}
+    <h3>6. Verbos com algo diferente</h3>
+    ${linhas([['<b>Choveu.</b> <b>Há</b> vagas. <b>Faz</b> dois anos.', 'impessoais: ninguém faz a ação, e o verbo fica no singular'], ['<b>falir, banir</b>', 'defectivos: faltam formas. Ninguém diz "eu falo" para falir; diga "estou falindo"'], ['<b>arrepender-se, queixar-se</b>', 'pronominais: sempre com o pronome. Eu me arrependo']])}
+    <p>O verbo <b>haver</b>, com sentido de existir, não vai para o plural: "<b>Houve</b> festas", "<b>Havia</b> dez pessoas".</p>
+    <h3>7. -ear e -iar</h3>
+    ${linhas([['passear: eu pass<b>ei</b>o, nós passeamos', 'todos em -ear ganham i quando a força cai ali'], ['copiar: eu copio', 'a maioria em -iar é regular'], ['odiar: eu od<b>ei</b>o', 'poucos fogem: mediar, ansiar, remediar, incendiar e odiar']])}
+    ${resumo('regular segue o modelo; irregular muda o miolo ou o final. O som decide, e não a letra. De "eles fizeram" sai "se eu fizer"; de "eu faço" sai "que eu faça". Se eu vir (ver), se eu vier (vir). O filho segue o pai: tiver, mantiver; veio, interveio. Ele tem, eles têm; eles veem.')}`,
+  banco: [
+    [1, 'Qual destes verbos é <b>irregular</b>?', 'saber', [['falar', 'Falo, falei, falarei: o miolo não muda.'], ['beber', 'Bebo, bebi, beberei: segue o modelo.'], ['abrir', 'Abro, abri, abrirei: segue o modelo.']], ['Diga o "eu": eu sei, eu soube.', 'O miolo sab- mudou: irregular.']],
+    [1, 'Qual frase está certa?', 'Eu trouxe o caderno.', [['Eu truxe o caderno.', 'A forma certa tem "ou": trouxe.'], ['Eu trazi o caderno.', 'Trazer é irregular: trouxe.'], ['Eu trouxi o caderno.', 'O final é e: trouxe.']], ['Trazer: eu trouxe, ele trouxe, eles trouxeram.', 'Com "ou" e com x.']],
+    ce(1, 'Em <b>Eles tem razão</b>, falta um acento.', true, ['Ele tem: singular, sem acento.', 'Eles t<mark>ê</mark>m: plural, com circunflexo.']),
+    [2, 'Qual frase está certa?', 'Se você vir o Carlos, mande um abraço.', [['Se você ver o Carlos, mande um abraço.', 'O futuro do subjuntivo de ver é "vir".'], ['Se você vier o Carlos, mande um abraço.', 'Vier é do verbo vir: "se você vier aqui".'], ['Se você verá o Carlos, mande um abraço.', 'Depois de "se" não vai a forma em -rá.']], ['Eles viram: tire o -am: <mark>vir</mark>.', 'Se você vir: se encontrar, enxergar.'], 'se eu vir (ver); se eu vier (vir).'],
+    ce(2, 'O verbo <b>ficar</b> é irregular, porque se escreve <b>fico</b>, mas <b>fiquei</b>.', false, ['Mudou a letra, mas o som é o mesmo: k.', 'O modelo foi seguido: fic-o, fiqu-ei.', 'É regular.'], 'quem decide é o som, e não a letra.'),
+    [2, 'Qual frase está certa?', 'Havia muitas pessoas na fila.', [['Haviam muitas pessoas na fila.', 'Haver, com sentido de existir, fica no singular.'], ['Houveram muitas pessoas na fila.', 'Haver, com sentido de existir, fica no singular: houve.']], ['Troque por existir: existiam muitas pessoas.', 'O sentido é esse, então haver fica parado: <mark>havia</mark>.'], 'haver no sentido de existir: sempre singular.'],
+    [2, 'O verbo <b>intervir</b> segue qual verbo?', 'vir', [['ver', 'O "eu" de ver é vejo: seria "intervejo".'], ['ter', 'O "eu" de ter é tenho: seria "intertenho".'], ['servir', 'É só parecido na escrita: o "eu" seria "intersirvo".']], ['Diga o "eu": eu inter<mark>venho</mark>.', 'Venho é de vir. Por isso: ele interveio.']],
+    [3, 'Qual frase está certa?', 'Quando a loja repuser o produto, compro dois.', [['Quando a loja repor o produto, compro dois.', 'Repor segue pôr: quando puser, quando repuser.'], ['Quando a loja reponha o produto, compro dois.', 'Reponha vai com "que": "espero que reponha".'], ['Quando a loja repôr o produto, compro dois.', 'Só pôr leva acento; e aqui a forma é outra: repuser.']], ['Repor é filho de pôr.', 'Eles puseram, se puser; eles repuseram, quando <mark>repuser</mark>.']],
+    [3, 'Qual é a sequência certa para <b>eles</b>, no presente, de <b>ver, vir</b> e <b>ter</b>?', 'veem, vêm, têm', [['vêm, veem, têm', 'Os dois primeiros estão trocados: quem dobra o e é ver.'], ['vêem, vêm, têm', 'O acento de "vêem" caiu com o Acordo Ortográfico: veem.'], ['veem, vem, tem', 'Vem e tem, sem acento, são do singular.']], ['Ver: ele vê, eles veem.', 'Vir: ele vem, eles vêm.', 'Ter: ele tem, eles têm.']],
+    [3, 'Em <b>Nós vimos de longe todos os dias</b>, de qual verbo é <b>vimos</b>?', 'De vir, no presente', [['De ver, no passado', 'Seria "vimos o filme ontem". Aqui há "de longe" e "todos os dias".'], ['De vir, no passado', 'Seria "viemos": "ontem nós viemos de longe".'], ['De ver, no presente', 'Seria "vemos".']], ['"De longe" mostra de onde: verbo vir.', '"Todos os dias": presente. Nós <mark>vimos</mark>, como eu venho.', 'No passado seria viemos.']]
+  ],
+  geradores: [deLista(IRRQ), deLista(IRRQ), ehReg],
+  extra(el) { PT.conjuga(el, 'Veja o miolo mudar', 'São sete verbos irregulares. Troque o tempo e observe o que acontece com o miolo.', IRR, [T_PER, T_PRE, T_FUT, T_SPR, T_SFU], 'pre'); }
+};
+
+// ================= 21. VOZES VERBAIS =================
+const NVZ = { ati: 'Voz ativa', pas: 'Voz passiva', ref: 'Voz reflexiva', rec: 'Voz reflexiva recíproca' };
+const IVZ = { ati: 'o sujeito faz a ação.', pas: 'o sujeito recebe a ação.', ref: 'o sujeito faz e recebe a ação.', rec: 'um faz ao outro, e o outro faz a ele.' };
+const TVZ = [
+  ['O gato derrubou o vaso.', 'ati', 'O gato fez a ação de derrubar.', 1], ['O vaso foi derrubado pelo gato.', 'pas', 'O vaso recebeu a ação. Quem fez foi o gato.', 1], ['A menina se penteou.', 'ref', 'Ela penteou a si mesma.', 1], ['Os amigos se abraçaram.', 'rec', 'Um abraçou o outro.', 1, ['ref']], ['A chuva molhou a roupa.', 'ati', 'A chuva fez a ação de molhar.', 1], ['O bolo foi cortado pela Ana.', 'pas', 'O bolo recebeu a ação. Quem cortou foi a Ana.', 1],
+  ['As contas serão pagas amanhã.', 'pas', 'As contas vão receber a ação. A frase não diz quem paga.', 2], ['Ele se cortou com a faca.', 'ref', 'Ele cortou a si mesmo.', 2], ['Os dois times se cumprimentaram.', 'rec', 'Um time cumprimentou o outro.', 2, ['ref']], ['A diretora assinará o documento.', 'ati', 'A diretora vai fazer a ação.', 2], ['A rua era varrida todo dia.', 'pas', 'A rua recebia a ação.', 2], ['Eu me vesti depressa.', 'ref', 'Eu vesti a mim mesmo. O pronome aqui é "me".', 2],
+  ['Consertam-se bicicletas.', 'pas', 'É o mesmo que "bicicletas são consertadas": elas recebem a ação.', 3], ['O menino levou um tombo.', 'ati', 'O sentido é de quem sofre, mas a forma é ativa: não há "foi" com particípio nem "se".', 3], ['Vendeu-se a casa.', 'pas', 'É o mesmo que "a casa foi vendida".', 3], ['Os vizinhos se ajudam há anos.', 'rec', 'Um ajuda o outro.', 3, ['ref']], ['O muro tinha sido pintado pelos alunos.', 'pas', 'O muro recebeu a ação. Quem pintou foram os alunos.', 3], ['Os alunos tinham pintado o muro.', 'ati', 'Os alunos fizeram a ação. "Tinham pintado" é voz ativa.', 3]
+];
+// [quem faz, verbo ativo, o que recebe, particípio, plural?, tempo, nível, agente com por]
+const SERV = { pre: ['é', 'são', 'no presente'], per: ['foi', 'foram', 'no passado que acabou'], imp: ['era', 'eram', 'no passado que era costume'], fut: ['será', 'serão', 'no futuro'], fup: ['seria', 'seriam', 'na forma em -ria'] };
+const PASS = [
+  ['O vento', 'fechou', 'a janela', 'fechada', 0, 'per', 1, 'pelo vento'], ['A professora', 'corrige', 'os trabalhos', 'corrigidos', 1, 'pre', 1, 'pela professora'], ['Meu tio', 'comprou', 'o carro', 'comprado', 0, 'per', 1, 'pelo meu tio'], ['Os alunos', 'pintarão', 'o muro', 'pintado', 0, 'fut', 1, 'pelos alunos'],
+  ['O padeiro', 'fará', 'os pães', 'feitos', 1, 'fut', 2, 'pelo padeiro'], ['A chuva', 'destruiu', 'as flores', 'destruídas', 1, 'per', 2, 'pela chuva'], ['Minha avó', 'contava', 'a história', 'contada', 0, 'imp', 2, 'pela minha avó'], ['Os turistas', 'visitam', 'o museu', 'visitado', 0, 'pre', 2, 'pelos turistas'],
+  ['O juiz', 'ouviria', 'as testemunhas', 'ouvidas', 1, 'fup', 3, 'pelo juiz'], ['Os pais', 'escreveram', 'a carta', 'escrita', 0, 'per', 3, 'pelos pais'], ['A equipe', 'abrirá', 'as caixas', 'abertas', 1, 'fut', 3, 'pela equipe'], ['O porteiro', 'recebia', 'as cartas', 'recebidas', 1, 'imp', 3, 'pelo porteiro']
+];
+const paraPassiva = nv => {
+  const [s, v, o, part, pl, t, , ag] = pick(PASS.filter(x => x[6] === nv)), f = (k, n = pl) => `${Cap(o)} ${SERV[k][n]} ${part} ${ag}.`;
+  const outros = embaralhar(Object.keys(SERV).filter(k => k !== t)).slice(0, 2);
+  return { nv, q: `Qual é a voz passiva desta frase?<br><b>${s} ${v} ${o}.</b>`, certa: f(t), erradas: [...outros.map(k => [f(k), `O tempo mudou. "${Cap(v)}" está ${SERV[t][2]}, e "${SERV[k][pl]}" está ${SERV[k][2]}.`]), [f(t, 1 - pl), `O verbo combina com "${o}": ${SERV[t][pl]}.`]], passos: [`Quem recebe a ação? ${Cap(o)}. Esse nome vai para o começo.`, `"${Cap(v)}" está ${SERV[t][2]}. O verbo ser fica no mesmo tempo: <mark>${SERV[t][pl]}</mark>.`, `Junte o particípio e quem fez: ${SERV[t][pl]} ${part} ${ag}.`] };
+};
+const CENA_VOZ = [
+  [['ativa', 'A moça <b>lavou</b> o tapete.', 'A moça faz a ação. Ela está em destaque.'], ['passiva com ser', 'O tapete <b>foi lavado</b> pela moça.', 'O tapete recebe a ação e vai para o destaque. Quem fez aparece depois de "pela".'], ['passiva com se', '<b>Lavou-se</b> o tapete.', 'O tapete recebe a ação, e quem fez some da frase.'], ['reflexiva', 'A moça <b>se lavou</b>.', 'A moça faz e recebe: lavou a si mesma. Aqui a cena mudou: o tapete saiu.']],
+  [['ativa', 'A costureira <b>conserta</b> roupas.', 'A costureira faz a ação.'], ['passiva com ser', 'Roupas <b>são consertadas</b> pela costureira.', 'As roupas recebem a ação. O verbo ser vai para o plural com elas.'], ['passiva com se', '<b>Consertam-se</b> roupas.', 'É o jeito das placas: não importa quem conserta. O verbo vai para o plural com "roupas".']],
+  [['ativa', 'Pedro <b>abraçou</b> Lia.', 'Só Pedro abraça.'], ['passiva com ser', 'Lia <b>foi abraçada</b> por Pedro.', 'Lia recebe o abraço.'], ['recíproca', 'Pedro e Lia <b>se abraçaram</b>.', 'Um abraçou o outro.']]
+];
+const vozes = {
+  id: 'vozes', nome: 'Vozes verbais',
+  texto: `<h3>Comece aqui: quem quebrou o copo?</h3>
+    <p>Na cozinha há um copo quebrado. Duas crianças contam o que houve:</p>
+    ${linhas([['Eu <b>quebrei</b> o copo.', 'mostra logo quem fez'], ['O copo <b>foi quebrado</b>.', 'mostra o copo e esconde quem fez']])}
+    <p>O fato é o mesmo. Mudou quem está em destaque. Essa escolha é a <b>voz</b> do verbo.</p>
+    <p>Para entender a voz, pergunte: a pessoa ou a coisa de quem o verbo fala, o <b>sujeito</b>, <b>faz</b> ou <b>recebe</b> a ação?</p>
+    <h3>1. As vozes</h3>
+    ${tab(['Voz', 'O sujeito…', 'Exemplo'], [['<b>Ativa</b>', 'faz', 'Ana cortou o pão.'], ['<b>Passiva</b>', 'recebe', 'O pão foi cortado por Ana.'], ['<b>Reflexiva</b>', 'faz e recebe', 'Ana se cortou.']])}
+    <p>Quando são dois ou mais, e um faz ao outro, a reflexiva se chama <b>recíproca</b>: "Ana e Lia <b>se abraçaram</b>".</p>
+    <h3>2. A passiva com "ser"</h3>
+    <p>É a mais comum. Junta o verbo <b>ser</b> e o <b>particípio</b>. O nome técnico é <b>passiva analítica</b>.</p>
+    ${linhas([['O carteiro <b>entregou</b> as cartas.', 'ativa: o carteiro faz'], ['As cartas <b>foram entregues</b> pelo carteiro.', 'passiva: as cartas recebem']])}
+    <p>Siga três passos para mudar da ativa para a passiva:</p>
+    ${linhas([['As cartas…', '1. quem recebe vai para o começo'], ['…<b>foram</b> entregues…', '2. ser, no mesmo tempo do verbo (entregou, foram), mais o particípio'], ['…<b>pelo carteiro</b>.', '3. quem fez vai para o fim, com "por", "pelo" ou "pela"']])}
+    <p>Quem fez a ação, na passiva, chama-se <b>agente da passiva</b>. Ele pode sumir: "As cartas foram entregues".</p>
+    <h3>3. O tempo não muda</h3>
+    ${tab(['Ativa', 'Passiva'], [['entrega', '<b>é</b> entregue'], ['entregou', '<b>foi</b> entregue'], ['entregava', '<b>era</b> entregue'], ['entregará', '<b>será</b> entregue'], ['entregaria', '<b>seria</b> entregue']])}
+    <h3>4. A passiva com "se"</h3>
+    <p>É a das placas: "<b>Vende-se</b> esta casa". O nome técnico é <b>passiva sintética</b>.</p>
+    ${linhas([['Vende<b>-se</b> esta casa.', 'esta casa é vendida: um só, verbo no singular'], ['Vende<b>m-se</b> casas.', 'casas são vendidas: muitas, verbo no plural']])}
+    <p>Na escrita formal, o verbo combina com o que é vendido, consertado, alugado. Por isso: "Consert<b>am</b>-se sapatos", "Alug<b>am</b>-se quartos".</p>
+    <h3>5. Nem todo "se" é passiva</h3>
+    <p>Faça o teste: dá para trocar por "é" ou "são" e o particípio?</p>
+    ${linhas([['Vendem-se casas.', 'casas são vendidas: dá. É passiva'], ['Precisa-se <b>de</b> ajudantes.', '"de ajudantes são precisados": não dá. Não é passiva, e o verbo fica no singular'], ['Vive-se bem aqui.', 'não há o que receba a ação: não é passiva']])}
+    <h3>6. Quando não há passiva</h3>
+    <p>Em geral, só faz passiva o verbo que tem algo ou alguém para receber a ação <b>direto</b>, sem palavra no meio: comprar <b>o pão</b>, lavar <b>a roupa</b>. "Gosto <b>de</b> pão" e "Choveu" não viram passiva.</p>
+    <h3>7. Para que serve cada uma</h3>
+    ${linhas([['O prefeito cortou as árvores.', 'ativa: mais direta, mostra o responsável'], ['As árvores foram cortadas.', 'passiva: destaca o fato, e deixa a pergunta: por quem?']])}
+    ${resumo('na ativa o sujeito faz; na passiva recebe; na reflexiva faz e recebe. Passiva com ser: foi entregue pelo carteiro, sempre no mesmo tempo da ativa. Passiva com se: vendem-se casas (são vendidas). Se há "de" depois do se, como em "precisa-se de", não é passiva.')}`,
+  banco: [
+    [1, 'Em <b>O cachorro mordeu o chinelo</b>, quem faz a ação?', 'o cachorro', [['o chinelo', 'O chinelo recebe a mordida.'], ['ninguém', 'A frase diz quem mordeu.']], ['Quem mordeu? O cachorro.', 'O sujeito faz: voz ativa.']],
+    [1, 'Qual frase está na <b>voz passiva</b>?', 'A porta foi aberta pelo vento.', [['O vento abriu a porta.', 'O vento faz a ação: voz ativa.'], ['O vento abrirá a porta.', 'O vento faz a ação, no futuro: voz ativa.'], ['O vento estava forte.', 'Diz como estava o vento: ninguém recebe ação.']], ['A porta recebe a ação.', 'Ser + particípio: foi aberta.']],
+    ce(1, 'Em <b>A menina se olhou no espelho</b>, ela faz e recebe a ação.', true, ['Quem olhou? A menina.', 'Quem foi olhada? A própria menina.', 'É a voz reflexiva.']),
+    [2, 'Qual é a passiva de <b>O mecânico consertará o carro</b>?', 'O carro será consertado pelo mecânico.', [['O carro foi consertado pelo mecânico.', 'O tempo mudou: consertará é futuro.'], ['O carro seria consertado pelo mecânico.', 'Seria corresponde a consertaria.'], ['O mecânico será consertado pelo carro.', 'Trocou quem faz e quem recebe.']], ['Quem recebe: o carro.', 'Consertará é futuro; ser no futuro: <mark>será</mark>.', 'Será consertado pelo mecânico.'], 'o verbo ser copia o tempo da ativa.'],
+    [2, 'Na escrita formal, qual placa está certa?', 'Alugam-se bicicletas.', [['Aluga-se bicicletas.', 'Bicicletas são alugadas: plural, alugam-se.'], ['Alugam-se bicicleta.', 'Uma bicicleta é alugada: singular, aluga-se.']], ['Troque: bicicletas <mark>são</mark> alugadas.', 'São, plural: alugam-se.'], 'deu "são"? O verbo vai para o plural.'],
+    ce(2, 'Em <b>A carta foi escrita ontem</b>, falta dizer quem fez a ação, e por isso a frase não é passiva.', false, ['Quem fez pode ficar de fora.', 'A carta recebe a ação, e há ser + particípio: foi escrita.', 'É voz passiva.']),
+    [2, 'Em <b>O gol foi marcado pela atacante</b>, qual é o agente da passiva?', 'pela atacante', [['o gol', 'O gol recebe a ação: é o sujeito.'], ['foi marcado', 'É o verbo.']], ['Quem marcou? A atacante.', 'Na passiva, quem faz vem com "por", "pelo" ou "pela".']],
+    [3, 'Na escrita formal, qual frase está certa?', 'Precisa-se de cozinheiros.', [['Precisam-se de cozinheiros.', 'Há "de": não é passiva, e o verbo fica no singular.'], ['Precisa-se cozinheiros.', 'Com esse sentido, precisar pede "de".']], ['Teste: "cozinheiros são precisados"? Não dá.', 'Não é passiva. O verbo fica no singular: <mark>precisa-se</mark> de.'], 'se + de, a, em: verbo no singular.'],
+    [3, 'Qual frase <b>não</b> pode ir para a voz passiva?', 'Ela gosta de música.', [['Ela ouviu a música.', 'Vira: a música foi ouvida por ela.'], ['Ela compôs a música.', 'Vira: a música foi composta por ela.'], ['Ela gravará a música.', 'Vira: a música será gravada por ela.']], ['Procure algo que receba a ação direto.', 'Gosta <mark>de</mark> música: há "de" no meio.', '"Música é gostada por ela" não se usa.']],
+    [3, 'Em <b>Os irmãos se ajudaram</b> e <b>O homem se barbeou</b>, o que muda?', 'Na primeira, um ajuda o outro; na segunda, ele faz em si mesmo', [['Nada: as duas são recíprocas', 'O homem está sozinho: não há troca.'], ['A primeira é passiva; a segunda, ativa', 'Nas duas, quem faz também recebe.'], ['Na primeira, cada um ajuda só a si mesmo; na segunda, um barbeia o outro', 'Está ao contrário.']], ['Teste "um ao outro": os irmãos ajudaram um ao outro. Recíproca.', 'Teste "a si mesmo": barbeou a si mesmo. Reflexiva.']]
+  ],
+  geradores: [deTipo(TVZ, NVZ, IVZ, 'Em que voz está a frase?'), paraPassiva],
+  extra(el) { PT.cena(el, 'A mesma cena, outra voz', 'Toque em cada voz e veja quem vai para o destaque.', CENA_VOZ); }
+};
+
+// ================= 22. INTERJEIÇÃO =================
+const NIN = { ale: 'Alegria', dor: 'Dor', sus: 'Espanto', ali: 'Alívio', des: 'Desejo', sil: 'Pedido de silêncio', cha: 'Chamado ou saudação', avi: 'Aviso', apl: 'Aplauso', afa: 'Afastar' };
+const IIN = { ale: 'mostra que a pessoa está contente.', dor: 'mostra que algo doeu.', sus: 'mostra susto ou surpresa.', ali: 'mostra que a preocupação passou.', des: 'mostra a vontade de que algo aconteça.', sil: 'pede que façam silêncio.', cha: 'chama ou cumprimenta alguém.', avi: 'alerta para um perigo.', apl: 'elogia, festeja o que alguém fez.', afa: 'manda ir embora.' };
+const TIN = [
+  ['<b>Ai!</b> Bati o dedo na porta.', 'dor', 'Ele bateu o dedo: doeu.', 1, ['sus']], ['<b>Oba!</b> Hoje tem bolo.', 'ale', 'Ter bolo é uma notícia boa.', 1, ['apl', 'ali']], ['<b>Psiu!</b> O bebê dormiu.', 'sil', 'Ninguém quer acordar o bebê.', 1, ['avi', 'cha']], ['<b>Ufa!</b> Achei a carteira.', 'ali', 'A preocupação passou.', 1, ['ale']], ['<b>Olá!</b> Tudo bem?', 'cha', 'É um cumprimento.', 1], ['<b>Tomara!</b> Quero muito que dê certo.', 'des', 'É uma vontade.', 1, ['ale']],
+  ['<b>Cuidado!</b> O chão está molhado.', 'avi', 'Alerta para o risco de escorregar.', 2], ['<b>Bravo!</b> Que apresentação linda.', 'apl', 'Elogia a apresentação.', 2, ['ale', 'sus']], ['<b>Xô!</b> Saia da mesa, gato.', 'afa', 'Manda o gato embora.', 2, ['avi']], ['<b>Nossa!</b> Não esperava você aqui.', 'sus', 'A pessoa foi pega de surpresa.', 2, ['ale']], ['<b>Alô!</b> Quem fala?', 'cha', 'É como se atende o telefone.', 2], ['<b>Viva!</b> Ganhamos o jogo.', 'ale', 'Ganhar é motivo de festa.', 2, ['apl', 'ali']],
+  ['<b>Oxalá</b> a chuva pare logo!', 'des', 'Oxalá é o mesmo que "tomara que".', 3], ['<b>Ainda bem!</b> O ônibus ainda não passou.', 'ali', 'O medo de perder o ônibus passou. São duas palavras com valor de uma.', 3, ['ale']], ['<b>Minha nossa!</b> Quanta gente!', 'sus', 'É surpresa. São duas palavras com valor de uma.', 3], ['<b>Atenção!</b> Trem se aproximando.', 'avi', 'Alerta para o perigo.', 3, ['cha']], ['<b>Quem me dera!</b> Seria um sonho.', 'des', 'Mostra uma vontade. São três palavras com valor de uma.', 3], ['<b>Muito bem!</b> Você conseguiu.', 'apl', 'Elogia quem conseguiu.', 3, ['ale', 'ali']]
+];
+const CENA_TOM = [
+  [['achou o que procurava', '<b>Ah!</b> Estava aqui o tempo todo.', 'Aqui <b>ah</b> mostra descoberta, alívio.'], ['ficou triste', '<b>Ah…</b> Que pena.', 'Aqui <b>ah</b> mostra tristeza. A voz desce.'], ['entendeu', '<b>Ah!</b> Agora entendi.', 'Aqui <b>ah</b> mostra que a ideia ficou clara.']],
+  [['levou um susto', '<b>Nossa!</b> Que barulho foi esse?', 'Aqui <b>nossa</b> mostra susto. É interjeição.'], ['gostou do que viu', '<b>Nossa,</b> que vista linda!', 'Aqui <b>nossa</b> mostra admiração. É interjeição.'], ['fala do que é de vocês', '<b>Nossa</b> casa é aquela.', 'Aqui <b>nossa</b> mostra de quem é a casa. É pronome, e não interjeição.']],
+  [['avisa do perigo', '<b>Cuidado!</b> Tem um degrau.', 'Solta o aviso de uma vez. É interjeição.'], ['fala do capricho', 'Ela fez tudo com <b>cuidado</b>.', 'Aqui é o nome do capricho: substantivo.']]
+];
+const interjeicao = {
+  id: 'interjeicao', nome: 'Interjeição',
+  texto: `<h3>Comece aqui: o dedinho no pé da mesa</h3>
+    <p>Você bate o dedinho no pé da mesa. Ninguém diz: "Estou sentindo uma dor forte no dedo". Você diz: "<b>Ai!</b>".</p>
+    <p>Uma palavrinha bastou. Todos entenderam. Essa palavra que solta uma emoção de uma vez é a <b>interjeição</b>.</p>
+    <h3>1. Ela vale por uma frase</h3>
+    ${linhas([['<b>Ufa!</b>', 'estou aliviado'], ['<b>Psiu!</b>', 'façam silêncio'], ['<b>Oba!</b>', 'gostei muito disso'], ['<b>Xô!</b>', 'vá embora daqui']])}
+    <p>Por isso ela não se liga às outras palavras da frase. Pode ser tirada, e o resto continua em pé: "Ufa! Terminei." e "Terminei."</p>
+    <h3>2. O que ela pode mostrar</h3>
+    ${tab(['Mostra', 'Exemplos'], [['<b>alegria</b>', 'oba! viva!'], ['<b>dor</b>', 'ai! ui!'], ['<b>espanto</b>', 'nossa! puxa! eita!'], ['<b>alívio</b>', 'ufa! ainda bem!'], ['<b>desejo</b>', 'tomara! oxalá!'], ['<b>pedido de silêncio</b>', 'psiu! silêncio!'], ['<b>chamado ou saudação</b>', 'olá! oi! alô!'], ['<b>aviso</b>', 'cuidado! atenção!'], ['<b>aplauso</b>', 'bravo! muito bem!'], ['<b>afastar</b>', 'xô! fora!']])}
+    <p>Não precisa decorar. A lista muda com a região: <b>uai</b> e <b>bah</b> também são interjeições.</p>
+    <h3>3. O tom e a situação decidem</h3>
+    ${linhas([['<b>Ah!</b> Achei a chave.', 'alívio'], ['<b>Ah…</b> Que pena.', 'tristeza'], ['<b>Puxa!</b> Que festa linda.', 'admiração'], ['<b>Puxa…</b> Perdi o ônibus.', 'decepção']])}
+    <p>A palavra é a mesma. Leia o que vem depois antes de dizer qual é a emoção.</p>
+    <h3>4. Uma palavra de outra classe pode virar interjeição</h3>
+    ${linhas([['Ela dirige com <b>cuidado</b>.', 'nome: substantivo'], ['<b>Cuidado!</b> Olhe o degrau.', 'soltou o aviso: interjeição'], ['<b>Nossa</b> rua é calma.', 'de quem é a rua: pronome'], ['<b>Nossa!</b> Que susto.', 'soltou o espanto: interjeição']])}
+    <h3>5. Quando são duas palavras ou mais</h3>
+    <p>Um grupo pode valer por uma interjeição: <b>ainda bem! que pena! minha nossa! quem me dera! puxa vida!</b> É a <b>locução interjetiva</b>.</p>
+    <h3>6. Na escrita</h3>
+    <p>Ela quase sempre vem com ponto de exclamação. Também pode vir com vírgula ou reticências, conforme o tom: "<b>Ah,</b> entendi", "<b>Puxa…</b>".</p>
+    <p>A interjeição não muda: não tem feminino nem plural. É comum em conversas, mensagens e histórias. Em um texto formal, como um ofício, ela não costuma aparecer.</p>
+    <h3>7. Ó ou oh?</h3>
+    ${linhas([['<b>Oh!</b> Que surpresa.', 'com h: espanto, admiração'], ['<b>Ó</b> Maria, venha cá.', 'sem h: chama alguém, junto do nome']])}
+    ${resumo('interjeição solta uma emoção, um chamado ou um aviso de uma vez, e vale por uma frase. Não muda e não se liga às outras palavras. A situação e o tom decidem o sentido. Duas palavras ou mais: locução interjetiva, como "ainda bem!".')}`,
+  banco: [
+    [1, 'Em <b>Eita! Esqueci a panela no fogo</b>, qual é a interjeição?', 'Eita', [['Esqueci', 'É a ação: verbo.'], ['panela', 'É o nome da coisa: substantivo.'], ['fogo', 'É um nome: substantivo.']], ['Qual palavra solta o susto de uma vez? Eita.', 'Tire-a, e a frase continua em pé.']],
+    [1, 'Você terminou uma tarefa difícil. Qual interjeição mostra <b>alívio</b>?', 'Ufa!', [['Ai!', 'Ai mostra dor.'], ['Psiu!', 'Psiu pede silêncio.'], ['Xô!', 'Xô manda embora.']], ['A preocupação passou.', 'Ufa!']],
+    ce(1, 'A interjeição muda para o feminino e para o plural.', false, ['Ufa, oba e psiu são sempre iguais.', 'Interjeição é palavra invariável.']),
+    [2, 'Em qual frase <b>silêncio</b> é interjeição?', 'Silêncio! A sessão vai começar.', [['O silêncio da noite acalma.', 'Há "o" antes: é o nome da falta de som.'], ['Eles ficaram em silêncio.', 'É um nome, ligado por "em".']], ['Solta um pedido de uma vez, com valor de frase: "façam silêncio".', 'Interjeição.']],
+    [2, 'Em <b>Puxa vida! Que demora</b>, o que é <b>puxa vida</b>?', 'Uma locução interjetiva', [['Um verbo e um substantivo, como em "puxa a corda"', 'Ninguém puxa nada: as duas palavras juntas soltam a emoção.'], ['Duas interjeições separadas', 'Juntas elas valem por uma só.'], ['Uma locução verbal', 'Não há dois verbos.']], ['São duas palavras com valor de uma interjeição.', 'O nome disso é locução interjetiva.']],
+    ce(2, 'A palavra <b>ah</b> mostra sempre a mesma emoção.', false, ['"Ah! Achei": alívio.', '"Ah… Que pena": tristeza.', 'O tom e a situação decidem.']),
+    [2, 'O que <b>oxalá</b> mostra em <b>Oxalá ela volte logo</b>?', 'desejo', [['espanto', 'Nada pegou a pessoa de surpresa.'], ['dor', 'Não há dor.'], ['aviso', 'Ninguém alerta para um perigo.']], ['Troque por "tomara que": tomara que ela volte logo.', 'É uma vontade: desejo.']],
+    [3, 'Em qual opção a palavra destacada <b>não</b> é interjeição?', '<b>Viva</b> cada dia com calma.', [['<b>Viva!</b> Passamos de fase.', 'Solta a alegria: interjeição.'], ['<b>Oba!</b> Chegou o verão.', 'Solta a alegria: interjeição.'], ['<b>Fora!</b> Ninguém quer você aqui.', 'Manda embora: interjeição.']], ['"Viva cada dia" é um conselho: verbo viver, no imperativo.', 'Muda com a pessoa: viva, vivam, vivamos.']],
+    [3, 'Qual é a escrita certa para <b>chamar</b> alguém?', 'Ó João, espere!', [['Oh João, espere!', 'Com h, "oh" mostra espanto. Para chamar, é sem h.'], ['Hó João, espere!', 'Essa escrita não se usa: para chamar, não há h.']], ['Junto do nome, para chamar: <mark>ó</mark>.', 'Para mostrar espanto: oh!'], 'oh! espanta; ó chama.'],
+    [3, 'Por que se diz que a interjeição <b>vale por uma frase</b>?', 'Porque sozinha ela já passa uma mensagem completa', [['Porque ela sempre tem um verbo', 'Ufa e psiu não têm verbo.'], ['Porque ela só aparece no começo do texto', 'Pode aparecer no meio ou no fim.'], ['Porque ela liga duas frases', 'Quem liga é a conjunção.']], ['Psiu! Todos entendem: façam silêncio.', 'Não faltou nada: a mensagem está completa.']]
+  ],
+  geradores: [deTipo(TIN, NIN, IIN, 'O que a interjeição mostra?')],
+  extra(el) { PT.cena(el, 'A mesma palavra, outra situação', 'Toque em cada situação e veja o que a palavra passa a dizer.', CENA_TOM); }
+};
+
+// ================= 23. REVISÃO: AS CLASSES NA FRASE =================
+const TREV = [
+  ['O <b>vento</b> derrubou a placa.', 'sub', 'É o nome do que derrubou.', 1], ['Uma <b>nova</b> loja abriu.', 'adj', 'Diz como é a loja.', 1, ['num']], ['<b>Puxa!</b> Já é tarde.', 'int', 'Solta uma emoção de uma vez.', 1], ['Ela <b>sorriu</b>.', 'ver', 'É a ação, e muda com a pessoa: eu sorri, ela sorriu.', 1], ['<b>Quatro</b> amigos viajaram.', 'num', 'Mostra quantos.', 1], ['O bebê dormiu <b>cedo</b>.', 'adv', 'Mostra quando, e não muda.', 1],
+  ['Bolo <b>de</b> milho.', 'pre', 'Liga bolo e milho: o segundo completa o primeiro.', 2], ['Corri, <b>porém</b> perdi o ônibus.', 'con', 'Liga duas frases e mostra contraste.', 2], ['<b>Aquela</b> rua é calma.', 'pro', 'Aponta para a rua.', 2, ['art', 'adj']], ['Comprei <b>uns</b> livros.', 'art', 'Apresenta livros, sem dizer quais.', 2, ['pro', 'num']], ['<b>Alguém</b> bateu à porta.', 'pro', 'Fica no lugar do nome de quem bateu.', 2, ['sub']], ['Está <b>chovendo</b>.', 'ver', 'É um fenômeno. É o verbo chover, no gerúndio.', 2],
+  ['Vi o filme e <b>o</b> recomendo.', 'pro', 'Fica no lugar de "o filme". Não apresenta nenhum nome.', 3, ['art']], ['Chegou <b>a</b> encomenda.', 'art', 'Apresenta encomenda.', 3, ['pre', 'pro']], ['Fui <b>a</b> Santos.', 'pre', 'Liga "fui" ao lugar: fui para Santos.', 3, ['art', 'pro']], ['O <b>sim</b> dela me alegrou.', 'sub', 'Há "o" antes: virou o nome da resposta.', 3, ['adv']], ['<b>Como</b> estava frio, entrei.', 'con', 'Liga as duas partes e mostra o motivo: porque estava frio.', 3, ['adv', 'pre']], ['Ela é <b>bem</b> alta.', 'adv', 'Mostra quanto é alta, e não muda.', 3, ['adj']]
+];
+const FR_REV = [
+  ['Ufa!/int Nós/pro terminamos/ver cedo/adv', { 0: 'Solta o alívio.', 3: 'Mostra quando terminamos.' }], ['Dois/num gatos/sub pretos/adj miavam/ver alto/adv', { 0: 'Mostra quantos.', 4: 'Mostra como miavam. Não vira "altos".' }],
+  ['Ela/pro abriu/ver a/art porta/sub com/pre cuidado/sub', { 4: 'Liga "abriu" a "cuidado".', 5: 'É o nome do capricho com que ela abriu. Não solta aviso nenhum.' }], ['O/art velho/sub sorriu/ver e/con acenou/ver', { 1: 'Há "o" antes, e é ele quem sorri: é um nome.', 3: 'Liga duas ações.' }],
+  ['Meu/pro primeiro/num emprego/sub foi/ver ótimo/adj', { 0: 'Mostra de quem é o emprego.', 1: 'Mostra a ordem.', 3: 'É o verbo ser, no passado.' }], ['Cuidado!/int O/art piso/sub está/ver molhado/adj', { 0: 'Solta o aviso de uma vez.', 2: 'É o nome do chão. Há "o" antes.', 4: 'Diz como está o piso, e varia: a rua molhada.' }],
+  ['Eu/pro piso/ver devagar/adv', { 1: 'Aqui é a ação de pisar: eu piso, ela pisa.' }], ['Choveu/ver muito,/adv mas/con saímos/ver', { 1: 'Mostra quanto choveu.', 2: 'Liga e mostra contraste.' }]
+];
+const revclasses = {
+  id: 'revclasses', nome: 'Revisão: as dez classes na frase',
+  texto: `<h3>Comece aqui: a frase do dia</h3>
+    <p>"Ufa! Minha irmã finalmente encontrou duas chaves velhas e a carteira no carro."</p>
+    <p>As dez classes estão aqui. No começo do módulo elas eram só nomes em uma lista. Agora você sabe o que cada uma faz. Vamos juntar tudo.</p>
+    ${linhas([['Ufa!', '<b>interjeição</b>: solta o alívio'], ['Minha', '<b>pronome</b>: de quem é a irmã'], ['irmã', '<b>substantivo</b>: nome'], ['finalmente', '<b>advérbio</b>: mostra que demorou'], ['encontrou', '<b>verbo</b>: a ação'], ['duas', '<b>numeral</b>: quantas'], ['chaves', '<b>substantivo</b>: nome'], ['velhas', '<b>adjetivo</b>: como são as chaves'], ['e', '<b>conjunção</b>: liga dois itens'], ['a', '<b>artigo</b>: apresenta carteira'], ['carteira', '<b>substantivo</b>: nome'], ['no', '<b>preposição e artigo</b> grudados: em + o'], ['carro', '<b>substantivo</b>: nome']])}
+    <h3>1. Um caminho que funciona</h3>
+    <p>Diante de uma frase, siga esta ordem. Do mais fácil de achar para o mais difícil:</p>
+    ${linhas([['1. Ache o <b>verbo</b>', 'o que muda com eu, ela, nós, ontem, amanhã'], ['2. Ache os <b>nomes</b>', 'aceitam o, a, um, uma antes'], ['3. Veja quem <b>acompanha</b> os nomes', 'artigo, adjetivo, numeral, pronome'], ['4. Veja o que <b>não muda</b>', 'mostra como, quando, onde: advérbio; liga: preposição ou conjunção'], ['5. O que <b>sobrou solto</b>', 'interjeição']])}
+    <h3>2. Dois testes que resolvem quase tudo</h3>
+    ${tab(['Teste', 'Se der certo'], [['Troque por <b>feminino ou plural</b>', 'mudou junto com o nome: adjetivo, artigo, numeral ou pronome'], ['Ficou <b>parado</b>', 'advérbio, preposição, conjunção ou interjeição']])}
+    ${linhas([['O rapaz alto fala alto.', 'troque: a moça <b>alta</b> fala <b>alto</b>'], ['alta', 'mudou: adjetivo'], ['alto', 'ficou parado: advérbio']])}
+    <h3>3. As palavras que mais trocam de papel</h3>
+    <p>A palavra <b>o</b> (e também a, os, as):</p>
+    ${linhas([['<b>O</b> livro caiu.', 'apresenta livro: artigo'], ['Peguei <b>o</b> livro e <b>o</b> guardei.', 'o segundo fica no lugar de "o livro": pronome']])}
+    <p>A palavra <b>a</b> tem mais um papel:</p>
+    ${linhas([['Fui <b>a</b> Santos.', 'liga, como "para": preposição']])}
+    <p>A palavra <b>que</b>:</p>
+    ${linhas([['O bolo <b>que</b> comi estava bom.', 'cabe "o qual": pronome'], ['Acho <b>que</b> vai chover.', 'só encaixa: conjunção'], ['<b>Que</b> lindo é o mar!', 'quão lindo, mostra quanto: advérbio'], ['<b>Que</b> dia!', 'acompanha um nome: pronome']])}
+    <p>As palavras <b>muito</b> e <b>como</b>:</p>
+    ${linhas([['Tenho <b>muita</b> sede.', 'acompanha nome e muda: pronome'], ['Ela é <b>muito</b> calma.', 'fica parado: advérbio'], ['<b>Como</b> você foi?', 'de que jeito: advérbio'], ['<b>Como</b> chovia, fiquei.', 'porque: conjunção'], ['Eu <b>como</b> pão.', 'a ação de comer: verbo']])}
+    <h3>4. O truque do "o" antes</h3>
+    <p>Quase qualquer palavra vira nome quando ganha um "o" na frente:</p>
+    ${linhas([['O <b>jantar</b> esfriou.', 'era verbo'], ['O <b>azul</b> acalma.', 'era adjetivo'], ['Ela disse um <b>não</b>.', 'era advérbio'], ['Quero saber o <b>porquê</b>.', 'era conjunção']])}
+    <h3>5. O que vem depois</h3>
+    <p>Até aqui, olhamos cada palavra e a sua classe: isso é <b>Morfologia</b>. No próximo módulo, a <b>Sintaxe</b>, veremos como as palavras se organizam na frase: quem é o sujeito, o que completa o verbo, como tudo combina.</p>
+    ${resumo('comece pelo verbo, depois os nomes, depois quem os acompanha, e por fim o que não muda. Troque por feminino ou plural: mudou, acompanha o nome; ficou parado, é invariável. A classe depende da frase: pergunte sempre o que a palavra faz ali.')}`,
+  banco: [
+    [1, 'Em <b>A moça gentil abriu a porta</b>, qual palavra diz <b>como é</b> alguém?', 'gentil', [['moça', 'É o nome de quem abriu: substantivo.'], ['abriu', 'É a ação: verbo.'], ['porta', 'É o nome da coisa: substantivo.']], ['Como é a moça? Gentil.', 'É um adjetivo.']],
+    [1, 'Qual é o melhor <b>primeiro passo</b> para descobrir as classes de uma frase?', 'Achar o verbo', [['Contar as palavras', 'O número de palavras não mostra a função delas.'], ['Achar a palavra mais comprida', 'O tamanho não decide a classe.'], ['Decorar uma lista de palavras', 'A mesma palavra muda de classe conforme a frase.']], ['O verbo muda com a pessoa e o tempo: é fácil de achar.', 'Depois dele, procure os nomes.']],
+    ce(1, 'Em <b>Dois cães latiram</b>, a palavra <b>dois</b> é numeral.', true, ['Quantos cães? Dois.', 'Mostra quantidade: numeral.']),
+    [2, 'Em <b>Comprei a fruta e a lavei</b>, os dois <b>a</b> são…', 'artigo e pronome, nessa ordem', [['dois artigos', 'O segundo não apresenta nome: vem antes de um verbo.'], ['pronome e artigo, nessa ordem', 'Está trocado.'], ['duas preposições', 'Nenhum dos dois equivale a "para".']], ['A fruta: apresenta o nome. Artigo.', 'A lavei: fica no lugar de "a fruta". Pronome.'], 'antes de nome, artigo; no lugar do nome, pronome.'],
+    [2, 'Em qual frase <b>como</b> é verbo?', 'Como arroz todo dia.', [['Como você se chama?', 'Pergunta de que jeito: advérbio.'], ['Como chovia, fiquei em casa.', 'Mostra o motivo: conjunção.'], ['Ela nada como um peixe.', 'Compara: conjunção.']], ['Troque a pessoa: ela come arroz, nós comemos.', 'Mudou: é o verbo comer.']],
+    ce(2, 'Em <b>Elas moram perto</b>, a palavra <b>perto</b> deveria ir para o plural.', false, ['Perto mostra onde elas moram: advérbio.', 'Advérbio não muda: ele mora perto, elas moram perto.']),
+    [2, 'Em qual frase a palavra destacada virou <b>substantivo</b>?', 'O <b>olhar</b> dela é calmo.', [['Vou <b>olhar</b> o mapa.', 'É uma ação: verbo.'], ['Ela está <b>calma</b>.', 'Diz como ela está: adjetivo.'], ['Ela olhou <b>calmamente</b>.', 'Mostra como olhou: advérbio.']], ['Há "o" antes de olhar.', 'Virou o nome do jeito de olhar: substantivo.'], 'ganhou "o" ou "um" na frente? Costuma ser nome.'],
+    [3, 'Em <b>Que lindo o presente que ganhei</b>, os dois <b>que</b> são…', 'advérbio e pronome relativo, nessa ordem', [['duas conjunções', 'O segundo retoma presente: "o qual ganhei".'], ['pronome relativo e advérbio, nessa ordem', 'Está trocado.'], ['dois pronomes relativos', 'O primeiro não retoma nenhum nome: mostra quanto é lindo.']], ['Que lindo: quão lindo. Mostra quanto: advérbio.', 'O presente que ganhei: o qual ganhei. Pronome relativo.']],
+    [3, 'Qual opção traz, <b>nessa ordem</b>, preposição, artigo e substantivo?', 'sobre a mesa', [['a mesa grande', 'É artigo, substantivo e adjetivo.'], ['minha mesa nova', 'É pronome, substantivo e adjetivo.'], ['mas a mesa', 'Mas é conjunção.']], ['Sobre: liga. Preposição.', 'A: apresenta mesa. Artigo.', 'Mesa: nome. Substantivo.']],
+    [3, 'Em <b>O ajudante trabalhou bastante e tem bastantes ideias</b>, por que só o segundo <b>bastante</b> mudou?', 'Porque o segundo acompanha um nome no plural, e o primeiro mexe com o verbo', [['Porque o segundo está no fim da frase', 'O lugar na frase não decide.'], ['Porque o primeiro está errado', 'Os dois estão certos.'], ['Porque ajudante está no singular', 'Quem decide é a palavra que cada um acompanha.']], ['Trabalhou bastante: trabalhou muito. Advérbio, parado.', 'Bastantes ideias: muitas ideias. Pronome, muda com o nome.'], 'troque por muito: se der "muitas", use bastantes.']
+  ],
+  geradores: [deTipo(TREV, CL, PQ, 'Na frase, a palavra destacada é…')],
+  extra(el) { PT.frase(el, 'Descubra todas as classes', 'Toque em uma palavra e diga o que ela é ali. Complete a frase inteira.', CL, PQ, FR_REV); }
+};
+
+const TODOS = [partes, derivacao, composicao, classes, subst1, subst2, adjetivo, pronome1, pronome2, pronome3, artigo, numeral, adverbio, preposicao, conjuncao, verbo1, verbo2, verbo3, verbo4, verbo5, vozes, interjeicao, revclasses];
 // pedaços como -eiro e in- não podem quebrar no hífen no fim da linha
 TODOS.forEach(t => { t.texto = t.texto.replace(/(^|[\s>(])(-[a-zçãêéíó]+)/g, '$1<span class="nb">$2</span>').replace(/([a-zãêéíó]+-)(?=[<,.; ])/g, '<span class="nb">$1</span>'); });
 // ================= FONTES (nomes no rodapé; endereços no README) =================
 const VOLP = 'VOLP, Academia Brasileira de Letras', ETEC = 'Rede e-Tec Brasil, Português Instrumental, aula 8', UFS = 'Universidade Federal de Sergipe, Colégio de Aplicação, roteiro de classes de palavras', ALESP = 'Manual da Assembleia Legislativa do Estado de São Paulo', TRF3 = 'Tribunal Regional Federal da 3ª Região, Conexão Emag', UFMG = 'Universidade Federal de Minas Gerais, Faculdade de Letras',
-  CNJ = 'Conselho Nacional de Justiça, livreto de língua portuguesa', SENADO = 'Manual de Comunicação do Senado Federal', PRES = 'Manual de Redação da Presidência da República', DEC = 'Decreto 9.758/2019', TJSC = 'Tribunal de Justiça de Santa Catarina, Dicas de português';
+  CNJ = 'Conselho Nacional de Justiça, livreto de língua portuguesa', SENADO = 'Manual de Comunicação do Senado Federal', PRES = 'Manual de Redação da Presidência da República', DEC = 'Decreto 9.758/2019', TJSC = 'Tribunal de Justiça de Santa Catarina, Dicas de português',
+  STJ = 'Superior Tribunal de Justiça, dicas de português', TJPE = 'Tribunal de Justiça de Pernambuco, Revista Conecta', TJMG = 'Tribunal de Justiça de Minas Gerais, Gotas da Língua Portuguesa', RELIN = 'Universidade Federal de Minas Gerais, Revista de Estudos da Linguagem';
 const FONTES = { partes: [ETEC], derivacao: [ETEC, UFMG, VOLP], composicao: [ETEC, VOLP], classes: [UFS], subst1: [UFS, VOLP], subst2: [ALESP, VOLP], adjetivo: [ALESP, TRF3, VOLP],
-  pronome1: [UFS, TRF3, PRES, DEC], pronome2: [UFS, SENADO, TRF3], pronome3: [UFS, TRF3, SENADO, TJSC], artigo: [UFS, CNJ, TRF3], numeral: [UFS, CNJ, VOLP], adverbio: [UFS, CNJ, TRF3], preposicao: [UFS, CNJ, SENADO, TRF3], conjuncao: [UFS, CNJ, TRF3] };
+  pronome1: [UFS, TRF3, PRES, DEC], pronome2: [UFS, SENADO, TRF3], pronome3: [UFS, TRF3, SENADO, TJSC], artigo: [UFS, CNJ, TRF3], numeral: [UFS, CNJ, VOLP], adverbio: [UFS, CNJ, TRF3], preposicao: [UFS, CNJ, SENADO, TRF3], conjuncao: [UFS, CNJ, TRF3],
+  verbo1: [UFS, CNJ], verbo2: [CNJ], verbo3: [CNJ, RELIN], verbo4: [CNJ, TJSC, TJMG], verbo5: [CNJ, TRF3, TJPE, TJMG], vozes: [CNJ, STJ], interjeicao: [UFS, VOLP], revclasses: [UFS] };
 const comFontes = t => { if (FONTES[t.id]) t.fontes = FONTES[t.id]; return t; };
 PT.modulo({ n: 2, nome: 'Morfologia', topicos: TODOS.map(comFontes) });
 }

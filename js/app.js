@@ -11,7 +11,7 @@ const TRILHA = [
   ['Os sons e a escrita', [
     [1, 'Fonologia', 'Letras e sons, sílabas, sílaba forte, ortografia, porquês, acentuação e hífen.']]],
   ['As palavras e a frase', [
-    [2, 'Morfologia', 'Como as palavras se formam, as dez classes, substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição e conjunção. Em breve: verbo e interjeição.'],
+    [2, 'Morfologia', 'Como as palavras se formam e as dez classes, uma a uma: substantivo, adjetivo, pronome, artigo, numeral, advérbio, preposição, conjunção, verbo e interjeição.'],
     [3, 'Sintaxe', 'Sujeito, predicado, crase, concordância, regência, colocação dos pronomes e pontuação.']]],
   ['O sentido e o estilo', [
     [4, 'Semântica', 'Linguagem, língua, fala, escrita e o sentido das palavras.'],

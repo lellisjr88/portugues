@@ -1,6 +1,7 @@
 /* Recursos interativos do ELNY Português (somam-se ao objeto PT do motor).
    PT.sons: contar letras e sons · PT.corta: separar sílabas · PT.toque: achar a sílaba forte · PT.acento: decidir o acento
-   PT.montar: juntar prefixo, base e sufixo · PT.frase: descobrir a classe de cada palavra da frase · PT.troca: trocar a palavra de ligação e ver o sentido mudar */
+   PT.montar: juntar prefixo, base e sufixo · PT.frase: descobrir a classe de cada palavra da frase · PT.troca: trocar a palavra de ligação e ver o sentido mudar
+   PT.conjuga: conjugar na linha do tempo · PT.cena: a mesma cena dita de outro jeito */
 'use strict';
 {
 const botao = (t, c = '') => `<button type="button" class="${c}">${t}</button>`;
@@ -107,4 +108,33 @@ PT.troca = (el, titulo, dica, itens) => roda(el, titulo, dica, itens, (p, [f, op
   const cs = p.querySelector('.chips'), v = p.querySelector('.vaga');
   cs.onclick = e => { const b = e.target.closest('button'); if (!b) return; const [w, d] = ops[+b.dataset.i]; cs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); v.textContent = w; msg('bom', `<b>${w[0].toUpperCase() + w.slice(1)}</b>: ${d}`); };
 }, 'Outra frase');
+
+// ---------- conjugar na linha do tempo ----------
+// verbos: [{ inf, rad, comp, pre: [6 formas], ... }] · tempos: [{ k, nome, x: lugar na linha, f: 'Ontem, {s} {v}.', d, talvez }]
+PT.conjuga = (el, titulo, dica, verbos, tempos, comeco) => {
+  const PS = ['eu', 'tu', 'ele, ela, você', 'nós', 'vós', 'eles, elas, vocês'], SU = ['eu', 'tu', 'ela', 'nós', 'vós', 'elas'];
+  const at = { v: 0, p: 0, t: Math.max(0, tempos.findIndex(x => x.k === comeco)) };
+  const grupo = (l, nome, lista) => `<p class="dica rot">${nome}</p><div class="chips" data-l="${l}">${lista.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === at[l]}">${x}</button>`).join('')}</div>`;
+  el.innerHTML = `<h2>${titulo}</h2><p class="dica">${dica}</p><div class="palco"></div>`;
+  const p = el.querySelector('.palco');
+  const des = () => {
+    const v = verbos[at.v], t = tempos[at.t], w = v[t.k][at.p], igual = v.rad.length > 1 && w.indexOf(v.rad) === 0;
+    p.innerHTML = `<div class="fichas"><span>${SU[at.p]}<small>quem</small></span>${igual ? `<span>${v.rad}<small>miolo</small></span>${w.length > v.rad.length ? `<span class="junto">${w.slice(v.rad.length)}<small>final</small></span>` : ''}` : `<span class="junto">${w}<small>${v.rad.length > 1 ? 'o miolo mudou' : 'forma própria'}</small></span>`}</div>
+      <div class="ltempo" role="img" aria-label="${t.nome}: ${t.d}"><i class="${t.talvez ? 'talvez' : ''}" style="left:${t.x}%"></i><span>antes</span><span>agora</span><span>depois</span></div>
+      <div class="msg3" role="status"><b>${t.f.replace('{s}', SU[at.p]).replace('{v}', w + v.comp).replace(/^./, c => c.toUpperCase())}</b><br>${t.nome[0].toUpperCase() + t.nome.slice(1)}: ${t.d}${t.k === 'mqp' ? ` No dia a dia: "já ${['tinha', 'tinhas', 'tinha', 'tínhamos', 'tínheis', 'tinham'][at.p]} ${v.inf.slice(0, -2) + (v.inf.slice(-2) === 'ar' ? 'ado' : 'ido')}${v.comp}".` : ''}</div>
+      ${grupo('t', 'Quando:', tempos.map(x => x.nome))}${grupo('p', 'Quem:', PS)}${grupo('v', 'Verbo:', verbos.map(x => x.inf))}`;
+  };
+  p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const l = b.parentNode.dataset.l, i = +b.dataset.i; at[l] = i; des(); p.querySelector(`[data-l="${l}"] [data-i="${i}"]`).focus({ preventScroll: true }); };
+  des();
+};
+
+// ---------- a mesma cena dita de outro jeito ----------
+// item: [[nome do botão, frase, comentário], ...]
+PT.cena = (el, titulo, dica, itens) => roda(el, titulo, dica, itens, (p, ops, msg) => {
+  p.innerHTML = `<p class="enun"></p><div class="chips">${ops.map(([n], i) => `<button type="button" data-i="${i}" aria-pressed="false">${n}</button>`).join('')}</div>`;
+  const cs = p.querySelector('.chips'), f = p.querySelector('.enun');
+  const vai = i => { cs.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', k === i)); f.innerHTML = ops[i][1]; msg('', ops[i][2]); };
+  cs.onclick = e => { const b = e.target.closest('button'); if (b) vai(+b.dataset.i); };
+  vai(0);
+}, 'Outra cena');
 }
