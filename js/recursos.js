@@ -69,12 +69,15 @@ PT.acento = (el, titulo, itens) => roda(el, titulo, 'A palavra aparece sem acent
 PT.montar = (el, titulo, dica, itens) => roda(el, titulo, dica, itens, (p, it, msg) => {
   let a = '', z = '';
   const grupo = (l, nome, lista, v, mostra) => !lista.length ? '' : `<p class="dica rot">${nome}</p><div class="chips" data-l="${l}">${['', ...lista].map(x => `<button type="button" data-v="${x}" aria-pressed="${x === v}"${x ? '' : ' class="sem"'}>${x ? mostra(x) : l === 'a' ? 'sem prefixo' : 'sem sufixo'}</button>`).join('')}</div>`;
+  // a palavra pode mudar ao receber o sufixo (certo + eza = certeza): o miolo sai da palavra pronta
+  const miolo = () => { if (!z) return it.base; const k = it.r[a + '|' + z] ? a + '|' + z : Object.keys(it.r).find(x => x.split('|')[1] === z), pre = k.split('|')[0]; return it.r[k][0].slice(pre.length, -z.length); };
   const des = () => {
-    p.innerHTML = `<div class="fichas">${a ? `<span class="junto">${a}<small>prefixo</small></span>` : ''}<span>${it.base}<small>palavra</small></span>${z ? `<span class="junto">${z}<small>sufixo</small></span>` : ''}</div>
+    const mi = miolo(), muda = mi !== it.base ? ` <span class="dica">Repare: antes de -${z}, <b>${it.base}</b> vira <b>${mi}-</b>.</span>` : '';
+    p.innerHTML = `<div class="fichas">${a ? `<span class="junto">${a}<small>prefixo</small></span>` : ''}<span>${mi}<small>${muda ? 'de ' + it.base : 'palavra'}</small></span>${z ? `<span class="junto">${z}<small>sufixo</small></span>` : ''}</div>
       ${grupo('a', 'Antes da palavra:', it.pre, a, x => x + '-')}${grupo('z', 'Depois da palavra:', it.suf, z, x => '-' + x)}`;
     const k = a + '|' + z, r = it.r[k];
     if (!a && !z) msg('', `<b>${it.base}</b>: ${it.d} Agora toque em um pedaço para juntar.`);
-    else if (r) msg('bom', `<b>${r[0]}</b>: ${r[1]}`);
+    else if (r) msg('bom', `<b>${r[0]}</b>: ${r[1]}${muda}`);
     else msg('mau', (it.n && it.n[k]) || 'Essa combinação não forma palavra. Troque um dos pedaços.');
   };
   p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const l = b.parentNode.dataset.l, v = b.dataset.v; if (l === 'a') a = v; else z = v; des(); p.querySelector(`[data-l="${l}"] [data-v="${v}"]`).focus({ preventScroll: true }); };
