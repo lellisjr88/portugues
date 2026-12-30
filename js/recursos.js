@@ -68,10 +68,10 @@ PT.acento = (el, titulo, itens) => roda(el, titulo, 'A palavra aparece sem acent
 // item: { base, d: sentido da base, pre: [prefixos], suf: [sufixos], r: { 'in|mente': [palavra, sentido] }, n: { 'en|': aviso quando não forma palavra } }
 PT.montar = (el, titulo, dica, itens) => roda(el, titulo, dica, itens, (p, it, msg) => {
   let a = '', z = '';
-  const grupo = (l, nome, lista, v, mostra) => !lista.length ? '' : `<p class="dica rot">${nome}</p><div class="chips" data-l="${l}">${['', ...lista].map(x => `<button type="button" data-v="${x}" aria-pressed="${x === v}">${x ? mostra(x) : 'nada'}</button>`).join('')}</div>`;
+  const grupo = (l, nome, lista, v, mostra) => !lista.length ? '' : `<p class="dica rot">${nome}</p><div class="chips" data-l="${l}">${['', ...lista].map(x => `<button type="button" data-v="${x}" aria-pressed="${x === v}"${x ? '' : ' class="sem"'}>${x ? mostra(x) : l === 'a' ? 'sem prefixo' : 'sem sufixo'}</button>`).join('')}</div>`;
   const des = () => {
     p.innerHTML = `<div class="fichas">${a ? `<span class="junto">${a}<small>prefixo</small></span>` : ''}<span>${it.base}<small>palavra</small></span>${z ? `<span class="junto">${z}<small>sufixo</small></span>` : ''}</div>
-      ${grupo('a', 'Antes:', it.pre, a, x => x + '-')}${grupo('z', 'Depois:', it.suf, z, x => '-' + x)}`;
+      ${grupo('a', 'Antes da palavra:', it.pre, a, x => x + '-')}${grupo('z', 'Depois da palavra:', it.suf, z, x => '-' + x)}`;
     const k = a + '|' + z, r = it.r[k];
     if (!a && !z) msg('', `<b>${it.base}</b>: ${it.d} Agora toque em um pedaço para juntar.`);
     else if (r) msg('bom', `<b>${r[0]}</b>: ${r[1]}`);

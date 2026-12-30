@@ -134,6 +134,7 @@ details[open]{padding-bottom:14px}
 .expr{font-weight:700;font-size:20px;line-height:1.35;display:block}
 .por{display:block;color:var(--soft);font-size:15px}
 /* fichas de letras, sons e sílabas */
+.chips .sem{border-style:dashed;font-weight:600}
 .fichas{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .fichas>*{min-width:36px;min-height:48px;padding:4px 9px;display:grid;place-content:center;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:800;font-size:22px;line-height:1.1}
 .fichas small{font-size:13px;font-weight:700;color:var(--soft)}
