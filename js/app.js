@@ -20,7 +20,7 @@ const TRILHA = [
 const MODOS = [['aprender', 'Aprender'], ['praticar', 'Praticar'], ['desafio', 'Desafio'], ['erros', 'Meus erros']];
 
 function inicio() {
-  $('topo').innerHTML = '<a class="voltar" href="/"><span aria-hidden="true">←</span>Voltar às matérias</a><h1>ELNY Português</h1><p>Aprenda português do começo, com exemplos do dia a dia, passo a passo e de graça.</p>';
+  $('topo').innerHTML = '<a class="voltar" href="/"><span aria-hidden="true">←</span>Voltar para a página principal</a><h1>ELNY Português</h1><p>Aprenda português do começo, com exemplos do dia a dia, passo a passo e de graça.</p>';
   const pr = Object.values(PT.guarda.get('progresso', {})), a = pr.reduce((s, x) => s + x.a, 0), n = pr.reduce((s, x) => s + x.a + x.e + x.ns, 0), er = PT.listaErros().length;
   $('tela').innerHTML = `${n ? `<section class="card painel" aria-label="Seu progresso"><div class="num"><b>${n}</b>questões feitas</div><div class="num"><b>${Math.round(a / n * 100)}%</b>de acerto</div><div class="num"><b>${er}</b>${er ? '<a href="#m1-erros">para revisar</a>' : 'para revisar'}</div></section>` : ''}
     ${TRILHA.map(([f, ms]) => `<h2 class="faixa">${f}</h2><ol class="trilha">${ms.map(([k, nome, d]) => {
